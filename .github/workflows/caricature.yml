@@ -1,0 +1,32 @@
+name: Caricature lab
+run-name: ${{ inputs.variant }} / ${{ inputs.stage }} / ${{ inputs.samples }} spp
+on:
+  workflow_dispatch:
+    inputs:
+      variant:
+        type: choice
+        options: [v1_rounded, v2_angular]
+        default: v1_rounded
+      stage:
+        type: choice
+        options: [full, probe, preview]
+        default: full
+      samples:
+        type: number
+        default: 32
+permissions:
+  contents: read
+jobs:
+  probe:
+    if: inputs.stage == 'probe'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/blender
+      - run: ./blender/blender -b scene/prof_mehta_facetest.blend --python-exit-code 1 --python scripts/probe.py -- out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: base-probe
+          path: out/
+          if-no-files-found: error
