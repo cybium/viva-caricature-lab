@@ -67,7 +67,7 @@ def weight(obj, rig, bone):
     obj.matrix_world = matrix
 
 
-def bake_subset(obj, warp, face_filter, keep_key, materials=None):
+def bake_subset(obj, warp, face_filter, keep_key, materials=None, correct_delta=None):
     """Preserve vertex order, UVs, normals by smoothing, bone weights and all selected morph deltas."""
     src = obj.data
     keys = src.shape_keys
@@ -93,7 +93,8 @@ def bake_subset(obj, warp, face_filter, keep_key, materials=None):
     old_world_inv = old_world.inverted()
     rest = base[joined]
     resting = transformed(rest, old_world)
-    local = transformed(warp(resting), old_world_inv)
+    sculpted_rest = warp(resting)
+    local = transformed(sculpted_rest, old_world_inv)
     dest = mesh_object(f'{obj.name}_baked', local,
                        [[lookup[i] for i in p.vertices] for p in faces],
                        materials if materials is not None else list(src.materials),
@@ -116,8 +117,10 @@ def bake_subset(obj, warp, face_filter, keep_key, materials=None):
             posed = coords(obj.evaluated_get(depsgraph).data.vertices)[joined]
             if np.any(posed != rest) or (obj.name == 'Professor_Body' and key.name == 'viseme_sil'):
                 result = dest.shape_key_add(name=key.name, from_mix=False)
-                sculpted = transformed(warp(transformed(posed, old_world)), old_world_inv)
-                set_coords(result.data, sculpted)
+                sculpted = warp(transformed(posed, old_world))
+                if correct_delta:
+                    sculpted = sculpted_rest + correct_delta(key.name, resting, sculpted - sculpted_rest)
+                set_coords(result.data, transformed(sculpted, old_world_inv))
                 result.slider_max = 2.0
                 result.value = 0.0
             key.value = 0.0

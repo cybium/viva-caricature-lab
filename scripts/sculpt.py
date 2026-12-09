@@ -23,6 +23,15 @@ def field(points, center, radius):
     return np.exp(-np.sum(diff*diff, axis=1))
 
 
+def protect_glabella(name, resting, delta):
+    if name.startswith('fu_browDown'):
+        # The source's paired brow-down shapes pinch the bridge into a sharp seam
+        # at dialogue intensities. Preserve the outer action and relax the midline.
+        center = field(resting, [0, .765, 1.191], [.014, .032, .030])
+        return delta * (1 - .84*center[:, None])
+    return delta
+
+
 def face_warp(p, settings, eyes=False, oral=False):
     x, y, z = p.T
     q = p.copy()

@@ -14,7 +14,7 @@ from clay import surface_detail
 from clothing import plaid_material, pocket_and_pen, shirt_uv
 from features import Surface, face_hair, glasses, swept_hair
 from mesh import bake_subset, coords, material, set_coords, transformed, vertex_color
-from sculpt import EAR, EYE, LIPS, SCALP_CENTER, face_warp, field, smooth
+from sculpt import EAR, EYE, LIPS, SCALP_CENTER, face_warp, field, protect_glabella, smooth
 from studio import camera, lighting, portrait_scene
 
 
@@ -101,7 +101,7 @@ def build(settings):
     original = bpy.data.objects['Professor_Body']
     body_cut = (original.matrix_world.inverted() @ Vector((0, 0, .943))).z
     body = bake_subset(original, warp, lambda face, base: min(base[i, 2] for i in face.vertices) > body_cut,
-                       keep, [skin])
+                       keep, [skin], correct_delta=protect_glabella)
     skin_color(body, skin, settings, lip.z)
     if settings.get('clay'):
         surface_detail(body, skin)
