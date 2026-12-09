@@ -79,6 +79,11 @@ def face_hair(surface, rig, eye, lip_z, settings):
                 on_face, ids, fractions = surface.front(pos.x, pos.z)
                 on_face.y -= inset
                 spine.append(on_face)
+                if feature == 'Eyebrows':
+                    # The caricature brow sits above the template's brow; retain the original
+                    # brow zone as its driver instead of sampling a static forehead vertex.
+                    anchor_x = sign*(eye.x + (abs(pos.x) - eye.x)*0.86)
+                    _, ids, fractions = surface.front(anchor_x, pos.z - 0.011)
                 anchors.extend([(ids, fractions)] * 12)
             # Reversing the loft direction mirrors which half of the cross-section faces out.
             stripes = [0, 0, 1, 0, 2, 0, 0, 0, 1, 0, 1, 0]

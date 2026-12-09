@@ -47,7 +47,8 @@ jaw = accessors[body['primitives'][0]['targets'][keys.index('fu_jawOpen')]['POSI
 assert jaw['min'][1] < -0.020, jaw
 mustache = info['Moustache']['targets']
 assert {'fu_mouthSmileLeft', 'fu_mouthSmileRight', 'fu_mouthUpperUpLeft', 'viseme_PP'} <= set(mustache)
-assert {'fu_browDownLeft', 'fu_browOuterUpLeft'} <= set(info['Eyebrows']['targets'])
+brows = info['Eyebrows']['targets']
+assert {'fu_browDownLeft', 'fu_browOuterUpLeft'} <= set(brows), brows
 report.write_text(json.dumps({'triangle_count': triangles, 'faceunits': len(faceunits), 'visemes': len(visemes),
                               'head_position_bounds': bounds, 'jaw_delta_bounds': [jaw['min'], jaw['max']],
                               'skin_joints': len(scene['skins'][0]['joints']), 'meshes': info}, indent=2) + '\n')
