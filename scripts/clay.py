@@ -27,7 +27,7 @@ def surface_detail(body, material):
     slope_y = np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0)
     normal = np.stack((-slope_x, -slope_y, np.ones_like(height)), axis=-1)
     normal /= np.linalg.norm(normal, axis=-1, keepdims=True)
-    roughness = .76 + .05*marks + .027*crossgrain
+    roughness = .60 + .05*marks + .027*crossgrain
     rough_rgb = np.stack((np.ones_like(height), roughness, np.zeros_like(height)), axis=-1)
 
     tree = material.node_tree

@@ -39,42 +39,68 @@ def face_warp(p, settings, eyes=False, oral=False):
     mirror = p.copy()
     mirror[:, 0] = np.abs(x)
     if not oral:
-        e = field(mirror, EYE, [0.027, 0.034, 0.023])
+        dx, dy, dz = (mirror - EYE).T
+        eye_field = field(mirror, EYE, [.033, .041, .028])
+        # Smooth, monotone lid opening carries the blink closure through the same warp.
+        expand = np.tanh(dz/.005) * settings['eye_opening'] * np.exp(-(dx/.018)**4)
+        q[:, 2] += (.18*dz + expand)*(1 if eyes else eye_field)
+        q[:, 0] += side*.0027*(1 if eyes else eye_field)
+        q[:, 1] += settings['eye_socket_depth']*(1 if eyes else eye_field)
         if eyes:
-            e = np.ones(len(p))
-        eye_scales = np.array([1.10, 0.65, 2.35])
-        eye_move = (mirror - EYE) * (settings['eye_size'] * eye_scales)
-        eye_move[:, 0] *= side
-        q += e[:, None] * eye_move
+            q[:, 1] -= .0018
     if not eyes and not oral:
-        n = field(p, NOSE, [0.025, 0.028, 0.020])
-        q += (p - [0, 0.775, 1.146]) * settings['nose_bulb'] * n[:, None]
-        q[:, 1] -= settings.get('nose_projection', 0.006)*n
-        q[:, 2] -= settings['nose_droop']*n
-        ear = field(mirror, EAR, [0.023, 0.031, 0.032]) * smooth((np.abs(x) - 0.054)/0.016)
-        ear_move = (mirror - EAR) * settings['ear_scale']
+        abs_x = np.abs(x)
+        ala = field(mirror, [.015, .754, 1.136], [.012, .020, .009])
+        q[:, 0] += side*.0028*ala*smooth(abs_x/.012)
+        tip = field(p, NOSE, [.014, .019, .012])
+        q[:, 2] += .14*(z - NOSE[2])*tip
+        q[:, 1] -= .0007*tip
+        ear = field(mirror, EAR, [.029, .035, .044]) * smooth((abs_x-.059)/.011)
+        ear_move = (mirror - EAR)*settings['ear_scale']
         ear_move[:, 0] = side*(ear_move[:, 0] + settings['ear_flare'])
+        ear_move[:, 1] -= .008 + .24*(abs_x - EAR[0])
         q += ear[:, None] * ear_move
-        cheek = field(mirror, [0.047, 0.779, 1.152], [0.029, 0.040, 0.026])
+        cheek = field(mirror, [.052, .785, 1.142], [.029, .046, .032])
         q[:, 1] -= settings['cheek_volume']*cheek
-        q[:, 0] += 0.006*cheek*side*smooth(np.abs(x)/0.024)
-        jowl = field(mirror, [0.044, 0.794, 1.104], [0.034, 0.057, 0.035])
-        q[:, 1] -= settings['jowl_volume']*jowl*0.43
-        q[:, 0] += side*settings['jowl_volume']*jowl*smooth(np.abs(x)/0.03)
-        q[:, 2] -= 0.003*jowl
-        ridge = field(mirror, [0.030, 0.767, 1.201], [0.033, 0.036, 0.015])
+        q[:, 0] += .010*cheek*side*smooth(abs_x/.026)
+        jowl = field(mirror, [.051, .807, 1.104], [.032, .057, .035])
+        q[:, 1] -= settings['jowl_volume']*jowl*.40
+        q[:, 0] += side*settings['jowl_volume']*jowl*smooth(abs_x/.035)
+        q[:, 2] -= .004*jowl
+        ridge = field(mirror, [.030, .767, 1.204], [.034, .032, .012])
         q[:, 1] -= settings['brow_ridge']*ridge
-        q[:, 0] += x*settings['jaw_width']*field(p, [0, .804, 1.112], [.081, .064, .035])
-        q[:, 2] += settings['chin_height']*field(p, [0, .779, 1.092], [.053, .039, .025])
-        q[:, 2] += .0015*field(mirror, [.023, .759, 1.116], [.011, .019, .007])
-        # Three shallow, arcing forehead folds terminate before the temples.
-        forehead = np.exp(-(x/.051)**4 - ((y-.768)/.036)**2)
-        for height, length, amount in ((1.218, 1.0, 0.00054), (1.227, .88, .00043), (1.236, .72, .00030)):
-            d = z - height - 0.006*(x/(.05*length))**2
-            q[:, 1] += settings.get('forehead_lines', 1.0)*amount*np.exp(-(d/.0019)**2)*forehead*length
-    # Same map on Basis and every target, with a graded head-to-neck transition.
+        lid_x = (abs_x - EYE[0])/.020
+        lid_fade = np.exp(-lid_x**4 - ((y-.772)/.026)**2)
+        arch = z - (1.1915 + .0042*(1 - np.clip(lid_x**2, 0, 1)))
+        q[:, 1] += .0027*np.exp(-(arch/.0025)**2)*lid_fade
+        q[:, 1] -= .0028*np.exp(-((arch+.0035)/.0028)**2)*lid_fade
+        under = z - (1.1660 - .0030*(1 - np.clip(lid_x**2, 0, 1)))
+        q[:, 1] -= .0045*np.exp(-(under/.0050)**2)*lid_fade
+        q[:, 1] += .0016*np.exp(-((under+.006)/.0025)**2)*lid_fade
+        # The nasal fold slopes around the fuller cheek, ending beside the lip corner.
+        travel = (1.137-z)/.030
+        fold_x = abs_x - (.016 + .021*smooth(travel))
+        fold_end = smooth((travel+.06)/.20)*smooth((1.15-travel)/.32)
+        q[:, 1] += .0028*fold_end*np.exp(-(fold_x/.0036)**2 - ((y-.762)/.024)**2)
+        q[:, 0] += x*settings['jaw_width']*field(p, [0, .804, 1.112], [.083, .062, .035])
+        chin = field(p, [0, .785, 1.077], [.050, .040, .021])
+        q[:, 1] -= .008*chin
+        q[:, 2] -= .007*chin
+        lips = field(p, LIPS, [.025, .018, .011])
+        q[:, 1] -= .0022*lips
+        q[:, 2] += .28*(z-LIPS[2])*lips
+        q[:, 2] += .0022*field(mirror, [.024, .758, 1.115], [.013, .019, .008])
+        forehead = np.exp(-(x/.050)**4 - ((y-.767)/.032)**2)
+        for height, length in ((1.222, 1.0), (1.232, .91), (1.242, .77)):
+            d = z - height - .006*(x/(.051*length))**2 + .022*x
+            q[:, 1] += settings['forehead_lines']*length*np.exp(-(d/.0028)**2)*forehead
     neck = smooth((z - 1.038) / 0.070)
     q += (p - HEAD_PIVOT) * (np.array(settings['head_scale']) - 1) * neck[:, None]
+    q[:, 2] += settings['neck_lift']*(1-neck)
+    q[:, 0] *= .94 + .06*neck
+    skull = smooth((z - 1.212)/.072)
+    q[:, 0] += x*.10*skull
+    q[:, 2] += .009*skull
     if oral:
         q[:, 1] -= 0.002*field(p, [0, .781, 1.113], [.041, .042, .039])
     return q

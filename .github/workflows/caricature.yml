@@ -5,8 +5,8 @@ on:
     inputs:
       variant:
         type: choice
-        options: [v1_rounded, v4_clay_hybrid]
-        default: v1_rounded
+        options: [v4_clay_hybrid]
+        default: v4_clay_hybrid
       stage:
         type: choice
         options: [full, probe, preview, rig_check]
@@ -57,7 +57,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shot: ${{ fromJSON(inputs.stage == 'full' && '["front","three_quarter","profile","neutral_listening","skeptical","stern","amused_smirk","laugh","shocked","contempt","exasperated"]' || inputs.stage == 'rig_check' && '["viseme_aa","viseme_pp","viseme_ff","blink"]' || '["front","three_quarter","profile","laugh","shocked"]') }}
+        shot: ${{ fromJSON(inputs.stage == 'full' && '["front","three_quarter","profile","neutral_listening","skeptical","stern","amused_smirk","laugh","shocked","contempt","exasperated"]' || inputs.stage == 'rig_check' && '["viseme_aa","viseme_pp","viseme_ff","blink"]' || '["front","three_quarter","profile","stern","laugh","shocked"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/blender

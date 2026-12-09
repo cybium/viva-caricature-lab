@@ -12,7 +12,7 @@ def plaid_material():
     size = 128
     y, x = np.mgrid[0:size, 0:size]
     x_high, y_high = x < size/2, y < size/2
-    palette = np.array([[.31, .30, .27], [.49, .39, .27], [.50, .40, .28], [.70, .55, .35]])
+    palette = np.array([[.25, .25, .23], [.46, .34, .18], [.49, .37, .20], [.73, .52, .24]])
     rgb = palette[x_high.astype(int) + 2*y_high.astype(int)]
     pin = ((x % (size/2) < 3) | (y % (size/2) < 3))[..., None]
     weave = np.where((x + y*2) % 4 == 0, .032, -.008)[..., None]
@@ -43,7 +43,7 @@ def pocket_and_pen(rig, coat, surface):
     seam = material('Coat • pocket seam', (.58, .55, .50), 0.74)[0]
     navy = material('Pen • midnight blue', (.016, .041, .12), 0.33, 0.08)[0]
     brass = material('Pen • brushed nickel', (.58, .43, .27), 0.29, 0.72)[0]
-    xc, zc = 0.106, 1.004
+    xc, zc = 0.106, 1.024
     profile = [(-.028, .012), (-.028, -.031), (-.017, -.041),
                (.018, -.041), (.029, -.030), (.030, .015), (.0, .010)]
     points = catmull([(x+xc, 0, z+zc) for x, z in profile[-1:] + profile + profile[:2]], 4)[4:32]

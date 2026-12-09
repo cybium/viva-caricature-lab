@@ -1,30 +1,28 @@
 {
   "name": "V4 clay hybrid",
   "sculpt": {
-    "head_scale": [1.26, 1.11, 1.13],
-    "nose_bulb": [0.0, 0.0, 0.0],
-    "nose_droop": 0.0,
-    "nose_projection": 0.0,
-    "ear_scale": [0.25, 0.14, 0.37],
-    "ear_flare": 0.006,
-    "cheek_volume": 0.015,
-    "jowl_volume": 0.014,
-    "brow_ridge": 0.006,
-    "jaw_width": 0.15,
-    "eye_size": 0.23,
-    "chin_height": -0.006,
-    "forehead_lines": 2.5
+    "head_scale": [1.31, 1.12, 1.12],
+    "eye_socket_depth": 0.0032,
+    "eye_opening": 0.0058,
+    "ear_scale": [0.34, 0.22, 0.34],
+    "ear_flare": 0.018,
+    "cheek_volume": 0.024,
+    "jowl_volume": 0.021,
+    "brow_ridge": 0.011,
+    "jaw_width": 0.24,
+    "neck_lift": 0.023,
+    "forehead_lines": 0.0019
   },
-  "skin": [0.155, 0.069, 0.042],
-  "clay": true,
+  "skin_srgb": "AD7250",
+  "lip_srgb": "975E46",
   "features": {
-    "moustache_span": 0.048,
-    "moustache_mass": 1.20,
-    "lip_clearance": 0.005,
-    "brow_mass": 1.20
+    "moustache_span": 0.057,
+    "moustache_center": 0.015,
+    "moustache_height": 0.0084,
+    "brow_height": 0.0067
   },
   "hair": {
-    "lift": 1.17,
-    "silver": 1.13
+    "lift": 1.0,
+    "silver": 1.0
   }
 }
