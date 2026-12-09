@@ -24,11 +24,11 @@ def skin_color(body, mat, settings, lip_z):
     mirror = p.copy()
     mirror[:, 0] = np.abs(mirror[:, 0])
     tones = (
-        (mirror, [0.048, 0.760, 1.102], [.041, .039, .036], [.036, -.015, -.013]),
-        (mirror, [0.092, 0.844, 1.118], [.023, .026, .030], [.029, -.028, -.012]),
-        (mirror, [0.041, 0.769, 1.125], [.034, .034, .008], [-.035, -.020, -.007]),
+        (mirror, [0.054, 0.760, 1.151], [.041, .039, .036], [.029, -.013, -.010]),
+        (mirror, [0.092, 0.844, 1.168], [.023, .026, .030], [.028, -.018, -.012]),
+        (mirror, [0.041, 0.769, 1.171], [.034, .034, .008], [-.031, -.014, -.007]),
         (p, [0, 0.745, lip_z], [.026, .014, .0047], [-.114, -.060, -.028]),
-        (p, [0, 0.787, lip_z - .003], [.026, .023, .016], [-.20, -.083, -.035]),
+        (p, [0, 0.787, lip_z - .003], [.026, .023, .016], [-.15, -.069, -.035]),
     )
     for points, center, radius, amplitude in tones:
         color += field(points, center, radius)[:, None] * amplitude
@@ -127,9 +127,9 @@ def build(settings):
     accents += [glasses(head, rig, eye, ear), swept_hair(head, rig, scalp, settings['hair'])]
     accents += pocket_and_pen(rig, coat, Surface(clothing[0]))
     scene = portrait_scene()
-    target = Vector((0, 0.842, 1.115))
+    target = Vector((0, 0.842, 1.180))
     scene['portrait_target'] = tuple(target)
-    scene['portrait_scale'] = .367
+    scene['portrait_scale'] = .365
     scene['caricature_variant'] = settings['name']
     lighting(scene, target, .12)
     camera(scene, target, scene['portrait_scale'], 0)

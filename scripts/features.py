@@ -76,8 +76,8 @@ def face_hair(surface, brow_proxy, rig, eye, lip_z, settings):
                 width = 0.0083 * settings['moustache_mass']
                 depth, inset = 0.0031, 0.0018
             else:
-                shape = [(-0.58, 0.019), (-0.24, 0.025), (0.11, 0.027),
-                         (0.47, 0.025), (0.75, 0.017)]
+                shape = [(-0.58, 0.014), (-0.24, 0.021), (0.11, 0.023),
+                         (0.47, 0.021), (0.75, 0.013)]
                 profile = [0.53, 0.98, 1.07, 0.75, 0.11]
                 coords_xz = [(sign*(eye.x + x*eye.x), eye.z + z) for x, z in shape]
                 width = 0.0051 * settings['brow_mass']

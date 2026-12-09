@@ -71,7 +71,19 @@ def bake_subset(obj, warp, face_filter, keep_key, materials=None):
     """Preserve vertex order, UVs, normals by smoothing, bone weights and all selected morph deltas."""
     src = obj.data
     keys = src.shape_keys
-    base = coords(keys.reference_key.data if keys else src.vertices)
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    for modifier in obj.modifiers:
+        modifier.show_viewport = False
+    retained = []
+    if keys:
+        keys.animation_data_clear()
+        retained = [key for key in keys.key_blocks if key != keys.reference_key and keep_key(key.name)]
+        for key in retained:
+            key.value = 0.0
+    bpy.context.view_layer.update()
+    base = coords(obj.evaluated_get(depsgraph).data.vertices)
+    if len(base) != len(src.vertices):
+        raise ValueError(f'Morph bake changed topology on {obj.name}')
     faces = [p for p in src.polygons if face_filter(p, base)]
     joined = sorted({i for face in faces for i in face.vertices})
     lookup = {old: new for new, old in enumerate(joined)}
@@ -79,17 +91,7 @@ def bake_subset(obj, warp, face_filter, keep_key, materials=None):
         raise ValueError(f'No faces left for {obj.name}')
     old_world = obj.matrix_world.copy()
     old_world_inv = old_world.inverted()
-    rest = base[joined].copy()
-    retained = []
-    if keys:
-        for key in keys.key_blocks:
-            if key == keys.reference_key:
-                continue
-            delta = coords(key.data)[joined] - coords(key.relative_key.data)[joined]
-            if keep_key(key.name) and (np.any(delta) or (obj.name == 'Professor_Body' and key.name == 'viseme_sil')):
-                retained.append((key.name, delta))
-            elif not keep_key(key.name) and not key.mute and key.value:
-                rest += key.value * delta
+    rest = base[joined]
     resting = transformed(rest, old_world)
     local = transformed(warp(resting), old_world_inv)
     dest = mesh_object(f'{obj.name}_baked', local,
@@ -108,11 +110,16 @@ def bake_subset(obj, warp, face_filter, keep_key, materials=None):
             dest.vertex_groups[g.group].add([new], g.weight, 'REPLACE')
     if retained:
         dest.shape_key_add(name='Basis', from_mix=False)
-        for name, delta in retained:
-            key = dest.shape_key_add(name=name, from_mix=False)
-            sculpted = transformed(warp(transformed(rest + delta, old_world)), old_world_inv)
-            set_coords(key.data, sculpted)
-            key.slider_max = 2.0
+        for key in retained:
+            key.value = 1.0
+            bpy.context.view_layer.update()
+            posed = coords(obj.evaluated_get(depsgraph).data.vertices)[joined]
+            if np.any(posed != rest) or (obj.name == 'Professor_Body' and key.name == 'viseme_sil'):
+                result = dest.shape_key_add(name=key.name, from_mix=False)
+                sculpted = transformed(warp(transformed(posed, old_world)), old_world_inv)
+                set_coords(result.data, sculpted)
+                result.slider_max = 2.0
+            key.value = 0.0
     for orig in obj.modifiers:
         if orig.type == 'ARMATURE':
             modifier = dest.modifiers.new(orig.name, 'ARMATURE')

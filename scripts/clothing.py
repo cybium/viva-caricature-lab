@@ -43,7 +43,7 @@ def pocket_and_pen(rig, coat, surface):
     seam = material('Coat • pocket seam', (.58, .55, .50), 0.74)[0]
     navy = material('Pen • midnight blue', (.016, .041, .12), 0.33, 0.08)[0]
     brass = material('Pen • brushed nickel', (.58, .43, .27), 0.29, 0.72)[0]
-    xc, zc = 0.106, 0.955
+    xc, zc = 0.106, 1.004
     profile = [(-.028, .012), (-.028, -.031), (-.017, -.041),
                (.018, -.041), (.029, -.030), (.030, .015), (.0, .010)]
     points = catmull([(x+xc, 0, z+zc) for x, z in profile[-1:] + profile + profile[:2]], 4)[4:32]
