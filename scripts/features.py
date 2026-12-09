@@ -33,7 +33,10 @@ class Surface:
         ab, ac = b - a, c - a
         d = np.array(location) - a
         cross = np.cross(ab, ac)
-        inv = 1 / np.dot(cross, cross)
+        area_sq = np.dot(cross, cross)
+        if area_sq < 1e-24:
+            return location, self.triangles[index], (1/3, 1/3, 1/3)
+        inv = 1 / area_sq
         v = np.dot(np.cross(d, ac), cross) * inv
         w = np.dot(np.cross(ab, d), cross) * inv
         return location, self.triangles[index], (1 - v - w, v, w)

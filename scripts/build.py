@@ -10,6 +10,7 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).parent))
+from clay import surface_detail
 from clothing import plaid_material, pocket_and_pen, shirt_uv
 from features import Surface, face_hair, glasses, swept_hair
 from mesh import bake_subset, coords, material, set_coords, transformed, vertex_color
@@ -88,13 +89,15 @@ def build(settings):
     ear, lip, scalp = map(xyz, (EAR, LIPS, SCALP_CENTER))
 
     skin, shader = material('Mehta • warm umber skin', settings['skin'], 0.55)
-    shader.inputs['Subsurface Weight'].default_value = 0.13
+    shader.inputs['Subsurface Weight'].default_value = 0.025 if settings.get('clay') else 0.13
     shader.inputs['Subsurface Scale'].default_value = 0.007
     original = bpy.data.objects['Professor_Body']
     body_cut = (original.matrix_world.inverted() @ Vector((0, 0, .943))).z
     body = bake_subset(original, warp, lambda face, base: min(base[i, 2] for i in face.vertices) > body_cut,
                        keep, [skin])
     skin_color(body, skin, settings, lip.z)
+    if settings.get('clay'):
+        surface_detail(body, skin)
 
     sclera = material('Eyes • warm ivory sclera', [.69, .64, .58], .25)[0]
     iris = material('Eyes • deep brown iris and black pupil', [.11, .045, .019], .23)[0]

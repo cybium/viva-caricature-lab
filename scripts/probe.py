@@ -5,7 +5,7 @@ import sys
 from pathlib import Path
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).parent))
 from studio import camera, lighting, portrait_scene, render
@@ -47,11 +47,13 @@ for obj in bpy.context.scene.objects:
         'keys': {k.name: round(max(((a.co - b.co).length for a, b in zip(
             k.data, source.shape_keys.reference_key.data)), default=0), 5)
             for k in source.shape_keys.key_blocks} if source.shape_keys else {},
+        'active_keys': {k.name: [round(k.value, 5), k.relative_key.name, k.vertex_group]
+                        for k in source.shape_keys.key_blocks if k.value}
+                       if source.shape_keys else {},
     }
     if obj.name in ('Professor_Body', 'Professor_Eyes', 'Professor_Eyebrows'):
         (out / f'{obj.name}.json').write_text(json.dumps(
             [xyz(p) for p in pos], separators=(',', ':')))
-(out / 'source.json').write_text(json.dumps(report, indent=2))
 scene = portrait_scene()
 head = rig.matrix_world @ rig.pose.bones['head'].head
 target = head + Vector((0, -0.015, 0.057))
@@ -59,3 +61,29 @@ lighting(scene, target, 0.10)
 for angle, name in ((0, 'front'), (90, 'profile')):
     camera(scene, target, 0.35, angle)
     render(scene, out / f'base_{name}.png', 650, 16)
+
+report['pose'] = {b.name: [list(row) for row in b.matrix_basis] for b in rig.pose.bones
+                  if b.name in ('head', 'neck_01', 'spine_03')}
+rig.animation_data_clear()
+for b in rig.pose.bones:
+    b.matrix_basis = Matrix.Identity(4)
+for name in ('Professor_Body', 'Professor_Eyes', 'Professor_Eyebrows', 'Professor_Teeth', 'Professor_Tongue'):
+    obj = bpy.data.objects[name]
+    obj.data.shape_keys.animation_data_clear()
+    for mod in obj.modifiers:
+        mod.show_viewport = False
+        mod.show_render = False
+    for key in obj.data.shape_keys.key_blocks:
+        if key.name.startswith(('fu_', 'viseme_')):
+            key.value = 0
+    bpy.context.view_layer.update()
+    eval_obj = obj.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    rest = [xyz(obj.matrix_world @ v.co) for v in eval_obj.data.vertices]
+    report['mesh'][name]['evaluated_bounds'] = bounds(rest)
+    (out / f'{name}_neutral.json').write_text(json.dumps(rest, separators=(',', ':')))
+(out / 'source.json').write_text(json.dumps(report, indent=2))
+for name in ('Professor_Hair_short02',):
+    bpy.data.objects[name].hide_render = True
+target = Vector((0, .855, 1.16))
+camera(scene, target, .40, 0)
+render(scene, out / 'reset_front.png', 650, 16)
