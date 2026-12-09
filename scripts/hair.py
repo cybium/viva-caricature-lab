@@ -85,7 +85,7 @@ def sculpted_hair(surface, rig, center, settings):
         loc = surface.tree.ray_cast(center, direction)[0]
         if loc is None:
             raise RuntimeError(f'Scalp ray missed {tuple(xyz)}')
-        verts.append(loc + distance*direction)
+        verts.append(loc + direction*float(distance))
     verts.append(center)
     inner = len(verts)-1
     faces = []
