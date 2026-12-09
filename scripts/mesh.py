@@ -119,6 +119,7 @@ def bake_subset(obj, warp, face_filter, keep_key, materials=None):
                 sculpted = transformed(warp(transformed(posed, old_world)), old_world_inv)
                 set_coords(result.data, sculpted)
                 result.slider_max = 2.0
+                result.value = 0.0
             key.value = 0.0
     for orig in obj.modifiers:
         if orig.type == 'ARMATURE':

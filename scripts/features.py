@@ -7,7 +7,7 @@ import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
-from mesh import Shells, catmull, coords, material, set_coords, transformed, weight
+from mesh import Shells, catmull, coords, material, mesh_object, set_coords, transformed, vertex_color, weight
 
 
 class Surface:
@@ -59,12 +59,11 @@ class Surface:
             key = obj.shape_key_add(name=source.name, from_mix=False)
             set_coords(key.data, rest + velocity)
             key.slider_max = 2.0
+            key.value = 0.0
 
 
 def face_hair(surface, brow_proxy, rig, eye, lip_z, settings):
-    dark = material('Face hair • charcoal', (0.028, 0.019, 0.015), 0.55)[0]
-    brown = material('Face hair • warm strands', (0.055, 0.040, 0.033), 0.52)[0]
-    ash = material('Face hair • pepper strands', (0.079, 0.066, 0.059), 0.56)[0]
+    dark, warm, ash = (.019, .012, .009), (.027, .019, .015), (.048, .038, .030)
     for feature in ('Moustache', 'Eyebrows'):
         shell, anchors = Shells(), []
         for sign in (-1, 1):
@@ -98,7 +97,7 @@ def face_hair(surface, brow_proxy, rig, eye, lip_z, settings):
             stripes = [0, 0, 1, 0, 2, 0, 0, 0, 1, 0, 1, 0]
             shell.tube(spine, [v*width for v in taper], [v*depth for v in taper],
                        sides=12, flutes=4, stripes=stripes)
-        obj = shell.object(feature, [dark, brown, ash] if feature == 'Moustache' else [dark, brown, dark])
+        obj = painted_hair(shell, feature, [dark, warm, ash if feature == 'Moustache' else dark], .63)
         if feature == 'Moustache':
             keep = lambda n: n.startswith(('fu_mouth', 'fu_noseSneer', 'fu_cheek', 'fu_jaw', 'viseme_'))
             surface.anchor_keys(obj, anchors, keep)
@@ -117,27 +116,38 @@ def glasses(surface, rig, eye, ear):
     outline = [(-1, .72), (-.83, .98), (.79, .98), (1, .68), (.94, -.55),
                (.74, -.94), (-.72, -.96), (-.94, -.65)]
     half_width, half_height = eye.x * 0.76, 0.0105
-    center_z = eye.z - 0.0128
+    center_z = eye.z - 0.022
     inside_x = eye.x - half_width
     bridge_z = center_z + half_height*0.73
-    bridge_y = surface.front(0, bridge_z)[0].y - 0.0035
-    inside_y = min(bridge_y + 0.0055, surface.front(inside_x, bridge_z)[0].y - 0.005)
+    bridge_y = surface.front(0, bridge_z)[0].y - 0.0045
+    inside_y = min(bridge_y + 0.005, surface.front(inside_x, bridge_z)[0].y - 0.006)
     outer_x = eye.x + half_width
-    outer_y = min(inside_y + 0.013, surface.front(outer_x, center_z)[0].y - 0.005)
-    for sign in (-1, 1):
-        def ring_point(x, z):
-            y = inside_y + (outer_y - inside_y) * (x + 1) / 2 - 0.0009*z
-            return (sign*(eye.x + x*half_width), y, center_z + z*half_height + x*0.002)
+    outer_y = min(inside_y + 0.016, surface.front(outer_x, center_z)[0].y - 0.006)
 
-        nodes = [ring_point(x, z) for x, z in outline]
+    def ring_point(x, z, sign=1):
+        y = inside_y + (outer_y - inside_y) * (x + 1) / 2 - 0.0009*z
+        return (sign*(eye.x + x*half_width), y, center_z + z*half_height + x*0.002)
+
+    nodes = [ring_point(x, z) for x, z in outline]
+    samples = catmull(nodes[-1:] + nodes + nodes[:2], 4)[4:(len(nodes)+1)*4]
+    shift = max(0, max(p.y - surface.front(p.x, p.z)[0].y + .0043 for p in samples))
+    inside_y -= shift
+    outer_y -= shift
+    bridge_y = min(bridge_y, inside_y - .0015)
+    for sign in (-1, 1):
+        nodes = [ring_point(x, z, sign) for x, z in outline]
         ring = catmull(nodes[-1:] + nodes + nodes[:2], 4)[4:(len(nodes)+1)*4]
         shell.tube(ring, [0.00112]*len(ring), [0.001]*len(ring), sides=8, closed=True)
-        hinge_start = Vector(ring_point(0.97, 0.66))
+        hinge_start = Vector(ring_point(0.97, 0.66, sign))
         hinge_end = hinge_start + Vector((sign*0.0055, 0.0055, 0.0005))
         shell.tube([hinge_start, hinge_end], [0.00175, 0.00150], sides=8, material=1)
-        e = Vector((sign*ear.x*0.94, ear.y + 0.008, ear.z + 0.014))
+        e = Vector((sign*ear.x*1.00, ear.y + 0.008, ear.z + 0.018))
         arm = catmull([hinge_end, (sign*(outer_x + 0.011), outer_y + 0.028, hinge_end.z),
                        e, e + Vector((0, 0.015, -0.009))], 5)
+        for pos in arm[3:-3]:
+            temple = surface.tree.ray_cast(Vector((sign, pos.y, pos.z)), Vector((-sign, 0, 0)))[0]
+            if temple:
+                pos.x = sign*max(abs(pos.x), abs(temple.x) + .0021)
         shell.tube(arm, [0.0012]*len(arm), sides=7)
     bridge = catmull([(-inside_x*1.10, inside_y, bridge_z - 0.001),
                       (-inside_x*0.55, bridge_y, bridge_z + 0.001),
@@ -149,17 +159,25 @@ def glasses(surface, rig, eye, ear):
     return obj
 
 
+def painted_hair(shell, name, palette, roughness):
+    mat, shader = material(name, palette[0], roughness)
+    shader.inputs['Specular IOR Level'].default_value = .23
+    obj = mesh_object(name, shell.verts, shell.faces, [mat])
+    color = np.zeros((len(shell.verts), 3))
+    shares = np.zeros(len(shell.verts))
+    for face, shade in zip(shell.faces, shell.indices):
+        indices = list(face)
+        color[indices] += palette[shade]
+        shares[indices] += 1
+    vertex_color(obj, mat, color / np.maximum(shares[:, None], 1))
+    return obj
+
+
 def swept_hair(surface, rig, center, settings):
     """Build a fitted undercut and opaque, fluted locks swept across the parting."""
     tint = settings['silver']
-    palette = [
-        ('Roots', (0.024, 0.018, 0.015)),
-        ('Charcoal', (0.046, 0.035, 0.031)),
-        ('Graphite', (0.080, 0.067, 0.062)),
-        ('Salt', (0.145*tint, 0.131*tint, 0.125*tint)),
-        ('Silver', (0.235*tint, 0.220*tint, 0.210*tint)),
-    ]
-    mats = [material(f'Hair • {n}', rgb, 0.39 + i*0.018)[0] for i, (n, rgb) in enumerate(palette)]
+    palette = [(0.013, .009, .007), (.021, .015, .012), (.041, .032, .027),
+               (.084*tint, .072*tint, .063*tint), (.143*tint, .134*tint, .121*tint)]
     shell = Shells()
     rng = random.Random(32)
 
@@ -213,6 +231,12 @@ def swept_hair(surface, rig, center, settings):
         ([(165, 11, 6), (171, 36, 13), (178, 58, 13), (172, 84, 10), (171, 128, 1)], 16, 0),
         ([(-145, 13, 6), (-148, 35, 13), (-151, 61, 12), (-160, 81, 9), (-153, 122, 1)], 16, 1),
         ([(-112, 17, 5), (-112, 35, 9), (-123, 54, 11), (-130, 75, 11), (-137, 108, 2)], 14, 0),
+        ([(12, 32, 3), (26, 23, 19), (14, 11, 22), (-12, 17, 19),
+          (-18, 29, 13), (-8, 34, 4)], 11, 1),
+        ([(41, 49, 1), (53, 53, 10), (58, 60, 12), (50, 65, 7), (44, 61, 2)], 10, 2),
+        ([(-68, 65, 1), (-86, 62, 8), (-103, 68, 10), (-103, 81, 6), (-96, 87, 2)], 11, 2),
+        ([(73, 73, 2), (82, 70, 9), (98, 74, 12), (102, 88, 7), (97, 93, 2)], 11, 2),
+        ([(127, 79, 3), (141, 73, 9), (148, 92, 11), (147, 107, 7), (140, 114, 2)], 12, 1),
     ]
     for controls, width, silver in locks:
         points, depths, widths = [], [], []
@@ -221,12 +245,12 @@ def swept_hair(surface, rig, center, settings):
             skin, normal = scalp(theta, phi)
             points.append(skin + normal*(lift*0.001*settings['lift']))
             taper = 0.08 + 0.92*math.sin(math.pi*j/(len(angular)-1))**0.47
-            widths.append(width*0.001*taper)
-            depths.append(width*0.00056*taper)
+            widths.append(width*0.00115*taper)
+            depths.append(width*0.00082*taper)
         axis = (points[len(points)//2] - center).normalized()
         strands = [rng.choices([1, 2, 3, 4], weights=[10-3*silver, 6, 1+3*silver, silver], k=1)[0]
                    for _ in range(16)]
         shell.tube(points, widths, depths, axis=axis, sides=16, material=1, flutes=5, stripes=strands)
-    obj = shell.object('Swept curls • solid strand clumps', mats)
+    obj = painted_hair(shell, 'Swept curls • solid strand clumps', palette, .55)
     weight(obj, rig, 'head')
     return obj

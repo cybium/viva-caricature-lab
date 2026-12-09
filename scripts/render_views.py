@@ -16,14 +16,16 @@ shot, samples, size, output = sys.argv[sys.argv.index('--') + 1:]
 scene = bpy.context.scene
 rig = bpy.data.objects['Professor_Rig']
 target = Vector(scene['portrait_target'])
+values = EXPRESSIONS[shot][1] if shot not in VIEWS else {}
+for obj in bpy.context.scene.objects:
+    if obj.type == 'MESH' and obj.data.shape_keys:
+        for key in obj.data.shape_keys.key_blocks:
+            if key != obj.data.shape_keys.reference_key:
+                key.value = values.get(key.name, 0.0)
 if shot in VIEWS:
     camera(scene, target, scene['portrait_scale'], VIEWS[shot])
 else:
-    _, values, angles = EXPRESSIONS[shot]
-    for obj in bpy.context.scene.objects:
-        if obj.type == 'MESH' and obj.data.shape_keys:
-            for key in obj.data.shape_keys.key_blocks:
-                key.value = values.get(key.name, 0.0)
+    _, _, angles = EXPRESSIONS[shot]
     neck, head = rig.pose.bones['neck_01'], rig.pose.bones['head']
     for bone, share in ((neck, 0.25), (head, 0.75)):
         bone.rotation_mode = 'XYZ'

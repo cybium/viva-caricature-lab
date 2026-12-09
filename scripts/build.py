@@ -63,6 +63,7 @@ def eye_actions(obj, eye_world, mat):
             moving[matches] = (moving[matches] - pivot) @ rotate.T + pivot
             key = obj.shape_key_add(name=f'fu_eyeLook{direction}{side}', from_mix=False)
             set_coords(key.data, transformed(moving, obj.matrix_world.inverted()))
+            key.value = 0.0
 
 
 def build(settings):
