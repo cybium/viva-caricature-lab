@@ -12,6 +12,7 @@ from mathutils import Matrix, Vector
 sys.path.insert(0, str(Path(__file__).parent))
 from clay import surface_detail
 from clothing import plaid_material, pocket_and_pen, shirt_uv
+from dentition import new_teeth
 from features import Surface, face_hair, glasses
 from hair import sculpted_hair
 from mesh import bake_subset, coords, material, set_coords, transformed, vertex_color
@@ -43,9 +44,10 @@ def skin_color(body, mat, settings, lip_z):
     color += .80*lip[:, None]*(linear_srgb(settings['lip_srgb']) - base)
     x, y, z = p.T
     front = np.exp(-(x/.058)**4 - ((y-.751)/.025)**2)
-    for height, radius, amplitude in ((1.232, .060, .034), (1.245, .053, .027), (1.257, .043, .021)):
-        arc = (z - height - .007*(x/radius)**2 + .023*x)/.0033
+    for height, radius, amplitude in ((1.231, .060, .065), (1.242, .053, .052), (1.252, .043, .038)):
+        arc = (z - height - .007*(x/radius)**2 + .023*x)/.0037
         color -= (amplitude*np.exp(-arc**2)*front)[:, None]*np.array([1, .48, .22])
+        color += (.24*amplitude*np.exp(-(arc-1.1)**2)*front)[:, None]*np.array([1, .66, .37])
     vertex_color(body, mat, np.clip(color, .012, 1))
 
 
@@ -121,18 +123,10 @@ def build(settings):
     eye_actions(eyes, eye, iris)
     teeth_mat = material('Teeth • warm ivory', [.69, .59, .47], .38)[0]
     tongue_mat = material('Tongue • muted rose', [.25, .056, .051], .5)[0]
-    original_teeth = bpy.data.objects['Professor_Teeth']
-    jaw = original_teeth.data.shape_keys.key_blocks['fu_jawOpen']
-    jaw_motion = np.linalg.norm(coords(jaw.data)-coords(jaw.relative_key.data), axis=1)
-    upper = 1-smooth((jaw_motion-.002)/.005)
-
-    def teeth_warp(points):
-        sculpted = oral(points)
-        sculpted[:, 1] -= .0075*upper
-        sculpted[:, 2] -= .0048*upper
-        return sculpted
-
-    teeth = bake_subset(original_teeth, teeth_warp, all_faces, keep, [teeth_mat])
+    tooth_driver = bake_subset(bpy.data.objects['Professor_Teeth'], oral, all_faces, keep, [teeth_mat])
+    bpy.context.view_layer.update()
+    teeth = new_teeth(tooth_driver, rig, lip, teeth_mat)
+    bpy.data.objects.remove(tooth_driver, do_unlink=True)
     tongue = bake_subset(bpy.data.objects['Professor_Tongue'], oral, all_faces, keep, [tongue_mat])
     eyebrow_proxy = bake_subset(bpy.data.objects['Professor_Eyebrows'], warp, all_faces, keep)
 

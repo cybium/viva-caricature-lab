@@ -2,10 +2,11 @@
 
 import math
 
+import bpy
 import numpy as np
 from mathutils import Vector
 
-from mesh import catmull, material, mesh_object, vertex_color, weight
+from mesh import Shells, catmull, coords, material, mesh_object, vertex_color, weight
 from sculpt import smooth
 
 
@@ -22,6 +23,14 @@ WAVES = (
     ([(102, 53), (112, 65), (122, 81), (120, 101)], .129, .019),
     ([(-75, 61), (-88, 62), (-97, 67), (-107, 81)], .112, .020),
     ([(135, 76), (152, 83), (177, 94), (193, 99), (210, 103)], .149, .013),
+)
+
+QUIFFS = (
+    ([(38, 35), (26, 35), (8, 45), (-18, 49), (-38, 44), (-49, 38)], .0155, .0105),
+    ([(47, 26), (30, 23), (12, 28), (-18, 33), (-38, 31), (-54, 25)], .0165, .0115),
+    ([(61, 18), (40, 10), (6, 10), (-26, 18), (-54, 22), (-65, 16)], .015, .0115),
+    ([(58, 37), (63, 43), (62, 55), (52, 58), (47, 50)], .013, .0095),
+    ([(-63, 42), (-81, 47), (-88, 56), (-79, 64), (-72, 56)], .013, .010),
 )
 
 
@@ -62,9 +71,7 @@ def sweep_geometry(direction, settings):
     return settings['lift']*relief + .00044*groove, groove
 
 
-def sculpted_hair(surface, rig, center, settings):
-    cols, rows = 144, 38
-    azimuth = np.linspace(-math.pi, math.pi, cols, endpoint=False)
+def edge_angle(azimuth):
     angle = np.abs(azimuth)
     front = np.maximum(0, np.cos(azimuth))
     back = np.maximum(0, -np.cos(azimuth))
@@ -72,20 +79,62 @@ def sculpted_hair(surface, rig, center, settings):
     sideburn = np.exp(-((angle-1.10)/.17)**2)
     ear_notch = np.exp(-((angle-1.69)/.27)**2)
     front_sweep = 8*np.exp(-((azimuth+.41)/.31)**2) - 7*np.exp(-((azimuth-.25)/.24)**2)
-    hairline = np.deg2rad(83 - 30*front**.65 + 41*back**.74 - 5*recession
-                         + 8*sideburn - 17*ear_notch + front_sweep)
+    return np.deg2rad(83 - 30*front**.65 + 41*back**.74 - 5*recession
+                      + 8*sideburn - 17*ear_notch + front_sweep)
+
+
+def scalp_offset(azimuth, polar, direction, settings):
+    taper = smooth((1.013-polar/edge_angle(azimuth))/.084)
+    relief, _ = sweep_geometry(direction, settings)
+    sides = np.exp(-((np.abs(azimuth)-1.35)/.55)**2)*np.sin(polar)**2
+    return (.0055 + .007*sides + relief*.81)*taper - .0011
+
+
+def fuse_clay(obj, target):
+    bpy.ops.object.select_all(action='DESELECT')
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+    obj.data.remesh_voxel_size = .00155
+    obj.data.remesh_voxel_adaptivity = 0.0
+    if bpy.ops.object.voxel_remesh() != {'FINISHED'}:
+        raise RuntimeError('Could not fuse the clay hair')
+    smooth_mesh = obj.modifiers.new('Polish clay joins', 'SMOOTH')
+    smooth_mesh.factor = .55
+    smooth_mesh.iterations = 4
+    bpy.ops.object.modifier_apply(modifier=smooth_mesh.name)
+    obj.data.calc_loop_triangles()
+    if len(obj.data.loop_triangles) > target:
+        decimate = obj.modifiers.new('Mobile hair mesh', 'DECIMATE')
+        decimate.ratio = target/len(obj.data.loop_triangles)
+        bpy.ops.object.modifier_apply(modifier=decimate.name)
+    for polygon in obj.data.polygons:
+        polygon.use_smooth = True
+    neighbors = [[] for _ in obj.data.vertices]
+    for edge in obj.data.edges:
+        a, b = edge.vertices
+        neighbors[a].append(b)
+        neighbors[b].append(a)
+    pending, visited = [0], {0}
+    while pending:
+        for other in neighbors[pending.pop()]:
+            if other not in visited:
+                visited.add(other)
+                pending.append(other)
+    if len(visited) != len(neighbors):
+        raise RuntimeError('The sculpted hair has a detached island')
+
+
+def sculpted_hair(surface, rig, center, settings):
+    cols, rows = 136, 34
+    azimuth = np.linspace(-math.pi, math.pi, cols, endpoint=False)
+    hairline = edge_angle(azimuth)
     fraction = np.arange(1, rows+1)[:, None]/rows
     polar = fraction*hairline[None, :]
     az = np.broadcast_to(azimuth, polar.shape)
     array = directions(az, polar).reshape((-1, 3))
-    relief, grain = sweep_geometry(array, settings)
-    edge = np.broadcast_to(fraction, polar.shape).ravel()
-    taper = smooth((1.013-edge)/.084)
-    sides = (np.exp(-((angle-1.35)/.55)**2)*np.sin(polar)**2).ravel()
-    lift = (.006 + .007*sides + relief)*taper - .0013
-    verts = []
+    lift = scalp_offset(az.ravel(), polar.ravel(), array, settings)
     root = surface.tree.ray_cast(center, Vector((0, 0, 1)))[0]
-    verts.append(root + Vector((0, 0, .025)))
+    verts = [root + Vector((0, 0, .024))]
     for xyz, distance in zip(array, lift):
         direction = Vector(xyz)
         loc = surface.tree.ray_cast(center, direction)[0]
@@ -103,17 +152,43 @@ def sculpted_hair(surface, rig, center, settings):
             faces.append((i+j, i+cols+j, i+cols+k, i+k))
         last = 1+(rows-1)*cols
         faces.append((last+k, last+j, inner))
-    salt = np.exp(-((angle-1.40)/.52)**2)[None, :]*np.sin(polar)**2
-    streak = smooth((grain+.05)/1.25)*(.40+.58*salt.ravel())
-    pigments = np.array([.016, .012, .010]) + (
-        .073*salt.ravel() + .126*streak*settings['silver']
-    )[:, None]*np.array([.85, .83, .81])
-    pigments *= (.62 + .38*taper[:, None])
-    colors = np.vstack(([.030, .023, .019], pigments, [.02, .014, .012]))
+
+    quiff = Shells()
+    for controls, width, depth in QUIFFS:
+        path = np.array(catmull([(*p, 0) for p in controls], 6))
+        az, phi = np.deg2rad(path[:, :2]).T
+        phi = np.minimum(phi, .89*edge_angle(az))
+        vectors = directions(az, phi)
+        relief = scalp_offset(az, phi, vectors, settings)
+        t = np.linspace(0, 1, len(vectors))
+        taper = .08 + .92*np.sin(np.pi*t)**.65
+        points = []
+        for xyz, raised, width_fraction in zip(vectors, relief, taper):
+            d = Vector(xyz)
+            loc = surface.tree.ray_cast(center, d)[0]
+            points.append(loc + d*float(raised - .005 + .006*width_fraction))
+        quiff.tube(points, width*taper, depth*taper, axis=vectors[len(vectors)//2],
+                   sides=16, flutes=4)
+    first = len(verts)
+    verts.extend(quiff.verts)
+    faces.extend(tuple(i+first for i in face) for face in quiff.faces)
     mat, shader = material('Hair • sculpted charcoal and silver', [.046, .039, .036], .61)
     shader.inputs['Specular IOR Level'].default_value = .23
     obj = mesh_object('Hair • continuous swept clay sculpt', verts, faces, [mat])
-    vertex_color(obj, mat, colors)
+    fuse_clay(obj, 12_000)
+    if not obj.data.materials:
+        obj.data.materials.append(mat)
+    position = coords(obj.data.vertices) - np.array(center)
+    direction = position/np.maximum(np.linalg.norm(position, axis=1, keepdims=True), 1e-7)
+    az = np.arctan2(direction[:, 0], -direction[:, 1])
+    polar = np.arccos(np.clip(direction[:, 2], -1, 1))
+    _, grain = sweep_geometry(direction, settings)
+    salt = np.exp(-((np.abs(az)-1.40)/.52)**2)*np.sin(polar)**2
+    streak = smooth((grain+.05)/1.25)*(.46+.52*salt)
+    pigments = np.array([.014, .011, .009]) + (
+        .070*salt + .13*streak*settings['silver']
+    )[:, None]*np.array([.85, .83, .81])
+    vertex_color(obj, mat, pigments)
     obj['sculpted_surface'] = 'One closed scalp mesh with carved waves'
     weight(obj, rig, 'head')
     return obj

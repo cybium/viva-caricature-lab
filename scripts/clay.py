@@ -15,6 +15,21 @@ def image(name, rgb):
     return tex
 
 
+def tool_noise(u, v, cells, seed):
+    rng = np.random.default_rng(seed)
+    grain = rng.uniform(-1, 1, (cells, cells))
+    x, y = u*cells, v*cells
+    i, j = np.floor(x).astype(int), np.floor(y).astype(int)
+    a, b = x-i, y-j
+    a, b = a*a*(3-2*a), b*b*(3-2*b)
+    return (
+        grain[j % cells, i % cells]*(1-a)*(1-b)
+        + grain[j % cells, (i+1) % cells]*a*(1-b)
+        + grain[(j+1) % cells, i % cells]*(1-a)*b
+        + grain[(j+1) % cells, (i+1) % cells]*a*b
+    )
+
+
 def surface_detail(body, material):
     xyz = transformed(coords(body.data.vertices), body.matrix_world)
     uv_layer = body.data.uv_layers.new(name='Rest-sculpt clay marks')
@@ -28,15 +43,11 @@ def surface_detail(body, material):
     uv_name = uv_layer.name
     size = 768
     v, u = np.mgrid[0:size, 0:size]/size
-    y, x = v*(2*np.pi), u*(2*np.pi)
-    ragged = .42*np.sin(13*x - 11*y) + .34*np.sin(6*x + 15*y)
-    marks = np.sin(64*x + 36*y + 2.8*np.sin(7*x - 5*y + ragged)
-                   + 3.5*np.sin(4*x + 9*y))
-    crossgrain = np.sin(53*y - 47*x + 3.4*np.sin(10*x + 6*y))
-    fine = np.sin(104*x - 122*y + 2.0*np.sin(11*x + 3*y))
-    height = .00018*marks + .00013*crossgrain + .000065*fine
+    broad = tool_noise(u, v, 102, 73)
+    fine = tool_noise(u + .007*broad, v, 178, 144)
+    height = .000085*broad + .000048*fine
     z = 1.00 + v*.365
-    for level, width, depth in ((1.235, .115, .0013), (1.248, .099, .00105), (1.260, .081, .00088)):
+    for level, width, depth in ((1.231, .115, .0015), (1.242, .099, .00127), (1.252, .081, .0010)):
         ux = (u-.5)/width
         arc = z - level - .008*ux**2 + .003*ux
         height -= depth*np.exp(-(arc/.0020)**2 - ux**6)
@@ -44,7 +55,7 @@ def surface_detail(body, material):
     slope_y = (np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0))/(.73/size)
     normal = np.stack((-slope_x, -slope_y, np.ones_like(height)), axis=-1)
     normal /= np.linalg.norm(normal, axis=-1, keepdims=True)
-    roughness = .60 + .05*marks + .027*crossgrain
+    roughness = .60 + .034*broad + .027*fine
     rough_rgb = np.stack((np.ones_like(height), roughness, np.zeros_like(height)), axis=-1)
 
     tree = material.node_tree
@@ -56,7 +67,7 @@ def surface_detail(body, material):
     tree.links.new(uv.outputs['UV'], normal_tex.inputs['Vector'])
     normals = tree.nodes.new('ShaderNodeNormalMap')
     normals.uv_map = uv_name
-    normals.inputs['Strength'].default_value = .51
+    normals.inputs['Strength'].default_value = .68
     tree.links.new(normal_tex.outputs['Color'], normals.inputs['Color'])
     tree.links.new(normals.outputs['Normal'], shader.inputs['Normal'])
     rough_tex = tree.nodes.new('ShaderNodeTexImage')

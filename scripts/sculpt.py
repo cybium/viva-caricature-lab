@@ -54,9 +54,13 @@ def face_warp(p, settings, eyes=False, oral=False):
         q[:, 0] += side*.0028*ala*smooth(abs_x/.012)
         tip = field(p, NOSE, [.014, .019, .012])
         q[:, 2] += .14*(z - NOSE[2])*tip
-        q[:, 1] -= .0007*tip
+        q[:, 1] -= .0025*tip
         ear = field(mirror, EAR, [.029, .035, .044]) * smooth((abs_x-.059)/.011)
         ear_move = (mirror - EAR)*settings['ear_scale']
+        radius_x, radius_y = abs_x-.068, y-.850
+        turn = np.deg2rad(32)
+        ear_move[:, 0] += (np.cos(turn)-1)*radius_x + np.sin(turn)*radius_y
+        ear_move[:, 1] += -np.sin(turn)*radius_x + (np.cos(turn)-1)*radius_y
         ear_move[:, 0] = side*(ear_move[:, 0] + settings['ear_flare'])
         ear_move[:, 1] -= .014 + .38*(abs_x - EAR[0])
         q += ear[:, None] * ear_move
