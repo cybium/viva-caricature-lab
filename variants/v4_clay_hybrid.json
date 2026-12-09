@@ -3,7 +3,7 @@
   "sculpt": {
     "head_scale": [1.31, 1.12, 1.12],
     "eye_socket_depth": 0.0032,
-    "eye_opening": 0.0058,
+    "eye_opening": 0.0064,
     "ear_scale": [0.40, 0.25, 0.35],
     "ear_flare": 0.025,
     "cheek_volume": 0.019,
@@ -13,7 +13,7 @@
     "neck_lift": 0.023,
     "forehead_lines": 0.0019
   },
-  "skin_srgb": "AD7250",
+  "skin_srgb": "A86E4C",
   "lip_srgb": "975E46",
   "features": {
     "moustache_span": 0.052,

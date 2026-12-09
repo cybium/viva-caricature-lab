@@ -26,9 +26,9 @@ def new_teeth(source, rig, lip, material):
             )):
                 radius = width*.52
                 front_to_back = (.0036 if tooth < 3 else .0043)
-                z = lip.z + (-.0045 if lower else .004)
+                z = lip.z + (-.0045 if lower else .0005)
                 center = Vector((side*x*(.94 if lower else 1),
-                                 lip.y+(.0255 if lower else .0195)+.026*(x/.038)**1.8, z))
+                                 lip.y+(.0255 if lower else .0168)+.026*(x/.038)**1.8, z))
                 first = len(shell.verts)
                 sides = 14
                 span = length*(.84 if lower else 1)

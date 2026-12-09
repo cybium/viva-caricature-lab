@@ -42,7 +42,8 @@ def face_warp(p, settings, eyes=False, oral=False):
         dx, dy, dz = (mirror - EYE).T
         eye_field = field(mirror, EYE, [.033, .041, .028])
         # Smooth, monotone lid opening carries the blink closure through the same warp.
-        expand = np.tanh(dz/.005) * settings['eye_opening'] * np.exp(-(dx/.018)**4)
+        aperture = .84+.27*smooth((dz+.003)/.009)
+        expand = np.tanh(dz/.005)*settings['eye_opening']*aperture*np.exp(-(dx/.018)**4)
         q[:, 2] += .17*dz if eyes else (.18*dz + expand)*eye_field
         q[:, 0] += side*.0027*(1 if eyes else eye_field)
         q[:, 1] += settings['eye_socket_depth']*(1 if eyes else eye_field)

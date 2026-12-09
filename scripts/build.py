@@ -122,7 +122,7 @@ def build(settings):
                        lambda face, base: face.material_index != 2, lambda _: False, [sclera, iris])
     eye_actions(eyes, eye, iris)
     teeth_mat = material('Teeth • warm ivory', [.69, .59, .47], .38)[0]
-    tongue_mat = material('Tongue • muted rose', [.25, .056, .051], .5)[0]
+    tongue_mat = material('Tongue • muted rose', [.34, .080, .066], .5)[0]
     tooth_driver = bake_subset(bpy.data.objects['Professor_Teeth'], oral, all_faces, keep, [teeth_mat])
     bpy.context.view_layer.update()
     teeth = new_teeth(tooth_driver, rig, lip, teeth_mat)

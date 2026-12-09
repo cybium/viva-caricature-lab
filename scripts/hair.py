@@ -68,7 +68,7 @@ def sweep_geometry(direction, settings):
     offset, along = np.array(offsets), np.array(along)
     grain = np.sin(offset*142 + .80*np.sin(8*along)) + .35*np.sin(offset*222 - 2*along)
     groove = np.sum(weights*grain, axis=0)/np.maximum(np.sum(weights, axis=0), 1e-30)
-    return settings['lift']*relief + .00044*groove, groove
+    return settings['lift']*relief, groove
 
 
 def edge_angle(azimuth):
@@ -99,8 +99,8 @@ def fuse_clay(obj, target):
     if bpy.ops.object.voxel_remesh() != {'FINISHED'}:
         raise RuntimeError('Could not fuse the clay hair')
     smooth_mesh = obj.modifiers.new('Polish clay joins', 'SMOOTH')
-    smooth_mesh.factor = .55
-    smooth_mesh.iterations = 4
+    smooth_mesh.factor = .72
+    smooth_mesh.iterations = 11
     bpy.ops.object.modifier_apply(modifier=smooth_mesh.name)
     obj.data.calc_loop_triangles()
     if len(obj.data.loop_triangles) > target:
@@ -168,7 +168,7 @@ def sculpted_hair(surface, rig, center, settings):
             loc = surface.tree.ray_cast(center, d)[0]
             points.append(loc + d*float(raised - .005 + .006*width_fraction))
         quiff.tube(points, width*taper, depth*taper, axis=vectors[len(vectors)//2],
-                   sides=16, flutes=4)
+                   sides=18)
     first = len(verts)
     verts.extend(quiff.verts)
     faces.extend(tuple(i+first for i in face) for face in quiff.faces)
@@ -182,12 +182,12 @@ def sculpted_hair(surface, rig, center, settings):
     direction = position/np.maximum(np.linalg.norm(position, axis=1, keepdims=True), 1e-7)
     az = np.arctan2(direction[:, 0], -direction[:, 1])
     polar = np.arccos(np.clip(direction[:, 2], -1, 1))
-    _, grain = sweep_geometry(direction, settings)
     salt = np.exp(-((np.abs(az)-1.40)/.52)**2)*np.sin(polar)**2
-    streak = smooth((grain+.05)/1.25)*(.46+.52*salt)
-    pigments = np.array([.014, .011, .009]) + (
-        .070*salt + .13*streak*settings['silver']
-    )[:, None]*np.array([.85, .83, .81])
+    sweep = 44*polar - 4*az + 3.3*np.sin(az+.30) + 1.55*np.sin(az*2-1.7*polar)
+    streak = (.5+.5*np.sin(sweep))**2.6
+    pigments = np.array([.023, .016, .013]) + (
+        .053*salt + .052*streak*(.48+.52*salt)*settings['silver']
+    )[:, None]*np.array([.84, .86, .90])
     vertex_color(obj, mat, pigments)
     obj['sculpted_surface'] = 'One closed scalp mesh with carved waves'
     weight(obj, rig, 'head')

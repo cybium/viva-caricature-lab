@@ -4,10 +4,13 @@ import json
 import sys
 from pathlib import Path
 
+import numpy as np
+
 import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).parent))
+from mesh import coords, transformed
 from studio import camera, lighting, portrait_scene, render
 
 
@@ -82,6 +85,35 @@ for name in ('Professor_Body', 'Professor_Eyes', 'Professor_Eyebrows', 'Professo
     report['mesh'][name]['evaluated_bounds'] = bounds(rest)
     (out / f'{name}_neutral.json').write_text(json.dumps(rest, separators=(',', ':')))
 (out / 'source.json').write_text(json.dumps(report, indent=2))
+
+# Dump the anatomy of every MakeHuman authoring morph so the sculpt can be
+# planned as a linear combination instead of hand-guessed Gaussians.
+body = bpy.data.objects['Professor_Body']
+keys = body.data.shape_keys.key_blocks
+authoring = [k for k in keys if k.name.startswith(('face_', 'age_', 'weight_', 'muscle_', 'gender_'))
+             or k.name.startswith('corr_')]
+saved_values = {k.name: k.value for k in keys}
+for key in keys:
+    key.value = 0.0
+for key in keys:
+    if not key.name.startswith(('fu_', 'viseme_')):
+        continue
+    key.value = 0.0
+bpy.context.view_layer.update()
+depsgraph = bpy.context.evaluated_depsgraph_get()
+zero = coords(body.evaluated_get(depsgraph).data.vertices)
+deltas, names = [], []
+for key in authoring:
+    key.value = 1.0
+    bpy.context.view_layer.update()
+    deltas.append(coords(body.evaluated_get(depsgraph).data.vertices) - zero)
+    names.append(key.name)
+    key.value = 0.0
+np.savez_compressed(out / 'authoring_deltas.npz', names=np.array(names), deltas=np.array(deltas))
+print(f'Authoring deltas: {len(names)} shapes, max {max(float(np.abs(d).max()) for d in deltas):.4f} m')
+for key in keys:
+    key.value = saved_values[key.name]
+bpy.context.view_layer.update()
 for name in ('Professor_Hair_short02',):
     bpy.data.objects[name].hide_render = True
 target = Vector((0, .855, 1.16))
