@@ -8,7 +8,7 @@ import bpy
 from mathutils import Euler, Vector
 
 sys.path.insert(0, str(Path(__file__).parent))
-from expressions import EXPRESSIONS, VIEWS
+from expressions import EXPRESSIONS, RIG_CHECKS, VIEWS
 from studio import camera, render
 
 
@@ -16,7 +16,8 @@ shot, samples, size, output = sys.argv[sys.argv.index('--') + 1:]
 scene = bpy.context.scene
 rig = bpy.data.objects['Professor_Rig']
 target = Vector(scene['portrait_target'])
-values = EXPRESSIONS[shot][1] if shot not in VIEWS else {}
+poses = EXPRESSIONS | RIG_CHECKS
+values = poses[shot][1] if shot not in VIEWS else {}
 for obj in bpy.context.scene.objects:
     if obj.type == 'MESH' and obj.data.shape_keys:
         for key in obj.data.shape_keys.key_blocks:
@@ -25,7 +26,7 @@ for obj in bpy.context.scene.objects:
 if shot in VIEWS:
     camera(scene, target, scene['portrait_scale'], VIEWS[shot])
 else:
-    _, _, angles = EXPRESSIONS[shot]
+    _, _, angles = poses[shot]
     neck, head = rig.pose.bones['neck_01'], rig.pose.bones['head']
     for bone, share in ((neck, 0.25), (head, 0.75)):
         bone.rotation_mode = 'XYZ'

@@ -39,3 +39,10 @@ EXPRESSIONS = {
 }
 
 VIEWS = {'front': 0, 'three_quarter': 38, 'profile': 90}
+
+RIG_CHECKS = {
+    'viseme_aa': ('AA / OPEN VOWEL', {'viseme_aa': 1.0}, (0, 0, 0)),
+    'viseme_pp': ('PP / CLOSED LIPS', {'viseme_PP': 1.0}, (0, 0, 0)),
+    'viseme_ff': ('FF / TEETH ON LOWER LIP', {'viseme_FF': 1.0}, (0, 0, 0)),
+    'blink': ('FULL BLINK', {'fu_eyeBlinkLeft': 1.0, 'fu_eyeBlinkRight': 1.0}, (0, 0, 0)),
+}
