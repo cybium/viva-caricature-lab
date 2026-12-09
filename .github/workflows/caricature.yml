@@ -5,7 +5,7 @@ on:
     inputs:
       variant:
         type: choice
-        options: [v1_rounded, v2_angular]
+        options: [v1_rounded, v3_editorial]
         default: v1_rounded
       stage:
         type: choice
@@ -30,3 +30,76 @@ jobs:
           name: base-probe
           path: out/
           if-no-files-found: error
+  build:
+    if: inputs.stage != 'probe'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/blender
+      - name: Bake and export bust
+        env:
+          VARIANT: ${{ inputs.variant }}
+        run: |
+          ./blender/blender -b scene/prof_mehta_facetest.blend --python-exit-code 1 --python scripts/build.py -- "variants/$VARIANT.json" out
+          python3 scripts/validate_glb.py "out/dr_mehta_$VARIANT.glb" "out/rig_report.json"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: asset-${{ inputs.variant }}
+          path: out/
+          if-no-files-found: error
+          compression-level: 1
+          retention-days: 30
+  render:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shot: ${{ fromJSON(inputs.stage == 'full' && '["front","three_quarter","profile","neutral_listening","skeptical","stern","amused_smirk","laugh","shocked","contempt","exasperated"]' || '["front","three_quarter","profile","laugh","shocked"]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/blender
+      - uses: actions/download-artifact@v5
+        with:
+          name: asset-${{ inputs.variant }}
+          path: asset
+      - name: Render portrait
+        env:
+          VARIANT: ${{ inputs.variant }}
+          STAGE: ${{ inputs.stage }}
+          SAMPLES: ${{ inputs.samples }}
+          SHOT: ${{ matrix.shot }}
+        run: |
+          size=1024
+          if [ "$STAGE" = preview ]; then size=640; fi
+          ./blender/blender -b "asset/dr_mehta_$VARIANT.blend" --python-exit-code 1 --python scripts/render_views.py -- "$SHOT" "$SAMPLES" "$size" out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shot-${{ matrix.shot }}
+          path: out/*.png
+          if-no-files-found: error
+          retention-days: 30
+  sheet:
+    if: inputs.stage == 'full'
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: shot-*
+          merge-multiple: true
+          path: shots
+      - run: |
+          python3 -m venv sheet-env
+          sheet-env/bin/pip install Pillow==12.2.0
+          sheet-env/bin/python scripts/sheet.py shots out/expressions.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: expression-sheet-${{ inputs.variant }}
+          path: out/expressions.png
+          if-no-files-found: error
+          retention-days: 30

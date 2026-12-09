@@ -1,0 +1,40 @@
+"""Portrait poses use the same named morphs as the exported rig."""
+
+EXPRESSIONS = {
+    'neutral_listening': ('NEUTRAL LISTENING', {}, (0, 0, 0)),
+    'skeptical': ('SKEPTICAL', {
+        'fu_browOuterUpLeft': 1.65, 'fu_browDownRight': 1.15, 'fu_eyeSquintRight': 0.65,
+        'fu_eyeWideLeft': 0.45, 'fu_mouthPressLeft': 0.45, 'fu_mouthLeft': 0.32,
+    }, (2, -3, 4)),
+    'stern': ('STERN', {
+        'fu_browDownLeft': 1.55, 'fu_browDownRight': 1.55, 'fu_eyeSquintLeft': 0.56,
+        'fu_eyeSquintRight': 0.56, 'fu_mouthPressLeft': 0.65, 'fu_mouthPressRight': 0.65,
+        'fu_mouthFrownLeft': 0.45, 'fu_mouthFrownRight': 0.45,
+    }, (4, 0, 0)),
+    'amused_smirk': ('AMUSED SMIRK', {
+        'fu_mouthSmileLeft': 1.22, 'fu_cheekSquintLeft': 0.65, 'fu_eyeSquintLeft': 0.52,
+        'fu_eyeSquintRight': 0.22, 'fu_browOuterUpRight': 0.6, 'fu_mouthDimpleLeft': 0.36,
+    }, (-2, 3, -4)),
+    'laugh': ('LAUGH', {
+        'fu_jawOpen': 0.75, 'fu_mouthSmileLeft': 1.22, 'fu_mouthSmileRight': 1.22,
+        'fu_cheekSquintLeft': 0.8, 'fu_cheekSquintRight': 0.8, 'fu_eyeSquintLeft': 0.84,
+        'fu_eyeSquintRight': 0.84, 'fu_eyeBlinkLeft': 0.30, 'fu_eyeBlinkRight': 0.30,
+        'fu_mouthStretchLeft': 0.2, 'fu_mouthStretchRight': 0.2,
+    }, (-6, 0, 3)),
+    'shocked': ('SHOCKED', {
+        'fu_browInnerUp': 1.13, 'fu_browOuterUpLeft': 1.03, 'fu_browOuterUpRight': 1.03,
+        'fu_eyeWideLeft': 1.03, 'fu_eyeWideRight': 1.03, 'fu_jawOpen': 0.84, 'fu_mouthFunnel': 0.45,
+    }, (-3, 0, 0)),
+    'contempt': ('CONTEMPT', {
+        'fu_noseSneerLeft': 1.0, 'fu_mouthUpperUpLeft': 0.95, 'fu_mouthSmileLeft': 0.34,
+        'fu_browDownLeft': 1.1, 'fu_eyeSquintLeft': 0.53, 'fu_mouthPressRight': 0.63,
+        'fu_mouthLowerDownLeft': 0.26,
+    }, (2, -3, -3)),
+    'exasperated': ('EXASPERATED', {
+        'fu_eyeLookUpLeft': 0.70, 'fu_eyeLookUpRight': 0.70, 'fu_browInnerUp': 1.10,
+        'fu_mouthFrownLeft': 0.59, 'fu_mouthFrownRight': 0.59, 'fu_mouthShrugUpper': 0.35,
+        'fu_mouthShrugLower': 0.30, 'fu_eyeBlinkLeft': 0.12, 'fu_eyeBlinkRight': 0.12,
+    }, (-4, 2, 4)),
+}
+
+VIEWS = {'front': 0, 'three_quarter': 38, 'profile': 90}

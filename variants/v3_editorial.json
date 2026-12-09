@@ -1,0 +1,26 @@
+{
+  "name": "V3 editorial",
+  "sculpt": {
+    "head_scale": [1.26, 1.11, 1.13],
+    "nose_bulb": [0.73, 0.28, 0.40],
+    "nose_droop": 0.008,
+    "ear_scale": [0.25, 0.14, 0.37],
+    "ear_flare": 0.006,
+    "cheek_volume": 0.015,
+    "jowl_volume": 0.014,
+    "brow_ridge": 0.006,
+    "jaw_width": 0.15,
+    "eye_size": 0.23,
+    "chin_height": -0.006
+  },
+  "skin": [0.37, 0.139, 0.061],
+  "features": {
+    "moustache_span": 0.053,
+    "moustache_mass": 1.20,
+    "brow_mass": 1.20
+  },
+  "hair": {
+    "lift": 1.17,
+    "silver": 1.13
+  }
+}
