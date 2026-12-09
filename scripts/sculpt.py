@@ -33,7 +33,7 @@ def face_warp(p, settings, eyes=False, oral=False):
         e = field(mirror, EYE, [0.027, 0.034, 0.023])
         if eyes:
             e = np.ones(len(p))
-        eye_scales = np.array([1.15, 0.82, 1.42])
+        eye_scales = np.array([1.10, 0.65, 2.35])
         eye_move = (mirror - EYE) * (settings['eye_size'] * eye_scales)
         eye_move[:, 0] *= side
         q += e[:, None] * eye_move
@@ -57,6 +57,7 @@ def face_warp(p, settings, eyes=False, oral=False):
         q[:, 1] -= settings['brow_ridge']*ridge
         q[:, 0] += x*settings['jaw_width']*field(p, [0, .804, 1.112], [.081, .064, .035])
         q[:, 2] += settings['chin_height']*field(p, [0, .779, 1.092], [.053, .039, .025])
+        q[:, 2] += .0015*field(mirror, [.023, .759, 1.116], [.011, .019, .007])
         # Three shallow, arcing forehead folds terminate before the temples.
         forehead = np.exp(-(x/.051)**4 - ((y-.768)/.036)**2)
         for height, length, amount in ((1.218, 1.0, 0.00054), (1.227, .88, .00043), (1.236, .72, .00030)):

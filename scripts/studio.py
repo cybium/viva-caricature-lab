@@ -44,7 +44,7 @@ def lighting(scene, target, scale):
     for name, offset, power, size, color in (
         ('Warm softbox', (-2.1, -3.7, 2.9), 1390, 3.1, (1.0, 0.88, 0.76)),
         ('Cool fill', (3.2, -2.2, 0.9), 750, 3.4, (0.78, 0.87, 1.0)),
-        ('Hair edge', (1.1, 2.5, 2.7), 1630, 2.4, (1.0, 0.89, 0.80)),
+        ('Hair edge', (1.1, 2.5, 2.7), 1060, 2.7, (1.0, 0.89, 0.80)),
     ):
         data = bpy.data.lights.new(name, 'AREA')
         data.energy = power * scale ** 2

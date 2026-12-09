@@ -32,6 +32,12 @@ def skin_color(body, mat, settings, lip_z):
     )
     for points, center, radius, amplitude in tones:
         color += field(points, center, radius)[:, None] * amplitude
+    if settings.get('clay'):
+        x, y, z = p.T
+        front = np.exp(-(x/.051)**4 - ((y-.757)/.023)**2)
+        for height, radius, amplitude in ((1.230, .049, .011), (1.240, .043, .009), (1.250, .035, .006)):
+            arc = (z - height - .006*(x/radius)**2) / .0027
+            color -= (amplitude*np.exp(-arc**2)*front)[:, None] * np.array([1, .68, .48])
     vertex_color(body, mat, np.clip(color, 0.025, 1))
 
 
@@ -45,9 +51,9 @@ def eye_actions(obj, eye_world, mat):
     theta = np.arctan2(d[:, 1], d[:, 0])
     bands = (.12*np.sin(theta*19 + r*3) + .11*np.sin(theta*11 - r*4)
              + .052*np.sin(theta*33 + r*6))
-    pupil = smooth((r-.41)/.095)
+    pupil = smooth((r-.45)/.085)
     limbal = smooth((1.0-r)/.25)
-    irises = np.array([.141, .063, .025]) + bands[:, None] * [.17, .087, .039]
+    irises = np.array([.088, .035, .013]) + bands[:, None] * [.115, .061, .028]
     tones = .006 + irises*pupil[:, None]*(.26 + .74*limbal[:, None])
     vertex_color(obj, mat, np.clip(tones, .004, .25))
     obj.shape_key_add(name='Basis', from_mix=False)

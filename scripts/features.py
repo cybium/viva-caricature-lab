@@ -7,6 +7,7 @@ import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
+from clay import hair_grooves
 from mesh import Shells, catmull, coords, material, mesh_object, set_coords, transformed, vertex_color, weight
 
 
@@ -63,7 +64,7 @@ class Surface:
 
 
 def face_hair(surface, brow_proxy, rig, eye, lip_z, settings):
-    dark, warm, ash = (.019, .012, .009), (.027, .019, .015), (.048, .038, .030)
+    dark, warm, ash = (.009, .005, .004), (.017, .011, .009), (.036, .027, .022)
     for feature in ('Moustache', 'Eyebrows'):
         shell, anchors = Shells(), []
         for sign in (-1, 1):
@@ -77,11 +78,11 @@ def face_hair(surface, brow_proxy, rig, eye, lip_z, settings):
             else:
                 shape = [(-0.58, 0.014), (-0.24, 0.021), (0.11, 0.023),
                          (0.47, 0.021), (0.75, 0.013)]
-                profile = [0.53, 0.98, 1.07, 0.75, 0.11]
+                profile = [0.32, 0.97, 1.07, 0.75, 0.09]
                 coords_xz = [(sign*(eye.x + x*eye.x), eye.z + z) for x, z in shape]
                 width = 0.0051 * settings['brow_mass']
                 depth, inset = 0.0030, 0.00085
-            steps = 4
+            steps = 6
             path = catmull([(x, 0, z) for x, z in coords_xz], steps)
             taper = [p.x for p in catmull([(v, 0, 0) for v in profile], steps)]
             spine = []
@@ -161,7 +162,7 @@ def glasses(surface, rig, eye, ear):
 
 def painted_hair(shell, name, palette, roughness):
     mat, shader = material(name, palette[0], roughness)
-    shader.inputs['Specular IOR Level'].default_value = .23
+    shader.inputs['Specular IOR Level'].default_value = .15
     obj = mesh_object(name, shell.verts, shell.faces, [mat])
     color = np.zeros((len(shell.verts), 3))
     shares = np.zeros(len(shell.verts))
@@ -170,14 +171,15 @@ def painted_hair(shell, name, palette, roughness):
         color[indices] += palette[shade]
         shares[indices] += 1
     vertex_color(obj, mat, color / np.maximum(shares[:, None], 1))
+    hair_grooves(shell, obj, mat)
     return obj
 
 
 def swept_hair(surface, rig, center, settings):
     """Build a fitted undercut and opaque, fluted locks swept across the parting."""
     tint = settings['silver']
-    palette = [(0.013, .009, .007), (.021, .015, .012), (.041, .032, .027),
-               (.084*tint, .072*tint, .063*tint), (.143*tint, .134*tint, .121*tint)]
+    palette = [(0.003, .0025, .0022), (.009, .0065, .0055), (.023, .0175, .015),
+               (.053*tint, .046*tint, .041*tint), (.102*tint, .095*tint, .085*tint)]
     shell = Shells()
     rng = random.Random(32)
 
@@ -237,6 +239,7 @@ def swept_hair(surface, rig, center, settings):
         ([(-68, 65, 1), (-86, 62, 8), (-103, 68, 10), (-103, 81, 6), (-96, 87, 2)], 11, 2),
         ([(73, 73, 2), (82, 70, 9), (98, 74, 12), (102, 88, 7), (97, 93, 2)], 11, 2),
         ([(127, 79, 3), (141, 73, 9), (148, 92, 11), (147, 107, 7), (140, 114, 2)], 12, 1),
+        ([(57, 43, 1), (43, 39, 7), (31, 41, 10), (20, 48, 7), (7, 47, 1)], 10, 0),
     ]
     for controls, width, silver in locks:
         points, depths, widths = [], [], []

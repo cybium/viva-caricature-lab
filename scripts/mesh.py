@@ -153,6 +153,7 @@ class Shells:
 
     def __init__(self):
         self.verts, self.faces, self.indices = [], [], []
+        self.tube_uv = {}
 
     def face(self, vertices, material=0):
         self.faces.append(tuple(vertices))
@@ -178,6 +179,7 @@ class Shells:
                 ripple = 1 + 0.095 * math.cos(flutes * theta + i * 0.13) if flutes else 1
                 self.verts.append(p + ripple * (widths[i] * math.cos(theta) * radial
                                                  + depths[i] * math.sin(theta) * normal))
+                self.tube_uv[start + i*sides + j] = (j/sides, i/max(1, count - 1))
         for i in range(count if closed else count - 1):
             a, b = start + sides * i, start + sides * ((i + 1) % count)
             for j in range(sides):
