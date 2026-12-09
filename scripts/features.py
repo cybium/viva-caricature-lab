@@ -22,6 +22,13 @@ class Surface:
         location, _, index, _ = self.tree.ray_cast(Vector((x, -1, z)), Vector((0, 1, 0)))
         if location is None:
             raise ValueError(f'Surface attachment missed x={x:.4f}, z={z:.4f}')
+        return self.attachment(location, index)
+
+    def nearest(self, point):
+        location, _, index, _ = self.tree.find_nearest(point)
+        return self.attachment(location, index)
+
+    def attachment(self, location, index):
         a, b, c = self.points[list(self.triangles[index])]
         ab, ac = b - a, c - a
         d = np.array(location) - a
@@ -51,7 +58,7 @@ class Surface:
             key.slider_max = 2.0
 
 
-def face_hair(surface, rig, eye, lip_z, settings):
+def face_hair(surface, brow_proxy, rig, eye, lip_z, settings):
     dark = material('Face hair • charcoal', (0.028, 0.019, 0.015), 0.55)[0]
     brown = material('Face hair • warm strands', (0.055, 0.040, 0.033), 0.52)[0]
     ash = material('Face hair • pepper strands', (0.079, 0.066, 0.059), 0.56)[0]
@@ -61,7 +68,8 @@ def face_hair(surface, rig, eye, lip_z, settings):
             if feature == 'Moustache':
                 shape = [(0.021, 0.60), (0.23, 0.94), (0.53, 0.92), (0.77, 0.69), (1.0, 0.36)]
                 profile = [0.36, 1.0, 1.03, 0.86, 0.23]
-                coords_xz = [(sign*x*settings['moustache_span'], lip_z + z*0.0165) for x, z in shape]
+                coords_xz = [(sign*x*settings['moustache_span'], lip_z + z*0.0165 + settings['lip_clearance'])
+                             for x, z in shape]
                 width = 0.0083 * settings['moustache_mass']
                 depth, inset = 0.0031, 0.0018
             else:
@@ -80,10 +88,8 @@ def face_hair(surface, rig, eye, lip_z, settings):
                 on_face.y -= inset
                 spine.append(on_face)
                 if feature == 'Eyebrows':
-                    # The caricature brow sits above the template's brow; retain the original
-                    # brow zone as its driver instead of sampling a static forehead vertex.
-                    anchor_x = sign*(eye.x + (abs(pos.x) - eye.x)*0.86)
-                    _, ids, fractions = surface.front(anchor_x, pos.z - 0.011)
+                    # The original proxy was already bound to the correct brow topology.
+                    _, ids, fractions = brow_proxy.nearest(on_face + Vector((0, 0, -0.012)))
                 anchors.extend([(ids, fractions)] * 12)
             # Reversing the loft direction mirrors which half of the cross-section faces out.
             stripes = [0, 0, 1, 0, 2, 0, 0, 0, 1, 0, 1, 0]
@@ -92,9 +98,10 @@ def face_hair(surface, rig, eye, lip_z, settings):
         obj = shell.object(feature, [dark, brown, ash] if feature == 'Moustache' else [dark, brown, dark])
         if feature == 'Moustache':
             keep = lambda n: n.startswith(('fu_mouth', 'fu_noseSneer', 'fu_cheek', 'fu_jaw', 'viseme_'))
+            surface.anchor_keys(obj, anchors, keep)
         else:
             keep = lambda n: n.startswith(('fu_brow', 'fu_eyeWide', 'fu_eyeSquint', 'fu_noseSneer'))
-        surface.anchor_keys(obj, anchors, keep)
+            brow_proxy.anchor_keys(obj, anchors, keep)
         weight(obj, rig, 'head')
         yield obj
 

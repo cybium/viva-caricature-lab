@@ -38,7 +38,7 @@ def face_warp(p, settings, eyes=False, oral=False):
     if not eyes and not oral:
         n = field(p, NOSE, [0.025, 0.028, 0.020])
         q += (p - [0, 0.785, 1.106]) * settings['nose_bulb'] * n[:, None]
-        q[:, 1] -= 0.006*n
+        q[:, 1] -= settings.get('nose_projection', 0.006)*n
         q[:, 2] -= settings['nose_droop']*n
         ear = field(mirror, EAR, [0.023, 0.031, 0.032]) * smooth((np.abs(x) - 0.054)/0.016)
         ear_move = (mirror - EAR) * settings['ear_scale']
@@ -59,7 +59,7 @@ def face_warp(p, settings, eyes=False, oral=False):
         forehead = np.exp(-(x/.051)**4 - ((y-.772)/.036)**2)
         for height, length, amount in ((1.175, 1.0, 0.00054), (1.184, .88, .00043), (1.193, .72, .00030)):
             d = z - height - 0.006*(x/(.05*length))**2
-            q[:, 1] += amount*np.exp(-(d/.0019)**2)*forehead*length
+            q[:, 1] += settings.get('forehead_lines', 1.0)*amount*np.exp(-(d/.0019)**2)*forehead*length
     # Same map on Basis and every target, with a graded head-to-neck transition.
     neck = smooth((z - 1.008) / 0.062)
     q += (p - HEAD_PIVOT) * (np.array(settings['head_scale']) - 1) * neck[:, None]

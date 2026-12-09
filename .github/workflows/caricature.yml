@@ -5,7 +5,7 @@ on:
     inputs:
       variant:
         type: choice
-        options: [v1_rounded, v3_editorial]
+        options: [v1_rounded, v4_clay_hybrid]
         default: v1_rounded
       stage:
         type: choice

@@ -17,6 +17,7 @@
   "features": {
     "moustache_span": 0.043,
     "moustache_mass": 1.0,
+    "lip_clearance": 0.002,
     "brow_mass": 1.0
   },
   "hair": {

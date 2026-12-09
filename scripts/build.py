@@ -70,7 +70,7 @@ def build(settings):
     rig.animation_data_clear()
     for bone in rig.pose.bones:
         bone.matrix_basis = Matrix.Identity(4)
-    source = ('Professor_Body', 'Professor_Eyes', 'Professor_Teeth', 'Professor_Tongue',
+    source = ('Professor_Body', 'Professor_Eyes', 'Professor_Eyebrows', 'Professor_Teeth', 'Professor_Tongue',
               'Professor_Cloth_jacket', 'Professor_Cloth_shirt')
     for obj in list(scene.objects):
         if obj.name not in source and obj != rig:
@@ -105,6 +105,7 @@ def build(settings):
     tongue_mat = material('Tongue • muted rose', [.25, .056, .051], .5)[0]
     teeth = bake_subset(bpy.data.objects['Professor_Teeth'], oral, all_faces, keep, [teeth_mat])
     tongue = bake_subset(bpy.data.objects['Professor_Tongue'], oral, all_faces, keep, [tongue_mat])
+    eyebrow_proxy = bake_subset(bpy.data.objects['Professor_Eyebrows'], warp, all_faces, keep)
 
     coat = material('Coat • warm white cotton', [.74, .72, .67], .72)[0]
     plaid = plaid_material()
@@ -118,7 +119,8 @@ def build(settings):
     bpy.context.view_layer.update()
     shirt_uv(clothing[1])
     head = Surface(body)
-    accents = list(face_hair(head, rig, eye, lip.z, settings['features']))
+    accents = list(face_hair(head, Surface(eyebrow_proxy), rig, eye, lip.z, settings['features']))
+    bpy.data.objects.remove(eyebrow_proxy, do_unlink=True)
     accents += [glasses(head, rig, eye, ear), swept_hair(head, rig, scalp, settings['hair'])]
     accents += pocket_and_pen(rig, coat, Surface(clothing[0]))
     scene = portrait_scene()
