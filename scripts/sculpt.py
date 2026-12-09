@@ -43,7 +43,7 @@ def face_warp(p, settings, eyes=False, oral=False):
         eye_field = field(mirror, EYE, [.033, .041, .028])
         # Smooth, monotone lid opening carries the blink closure through the same warp.
         expand = np.tanh(dz/.005) * settings['eye_opening'] * np.exp(-(dx/.018)**4)
-        q[:, 2] += (.18*dz + expand)*(1 if eyes else eye_field)
+        q[:, 2] += .17*dz if eyes else (.18*dz + expand)*eye_field
         q[:, 0] += side*.0027*(1 if eyes else eye_field)
         q[:, 1] += settings['eye_socket_depth']*(1 if eyes else eye_field)
         if eyes:
@@ -58,11 +58,11 @@ def face_warp(p, settings, eyes=False, oral=False):
         ear = field(mirror, EAR, [.029, .035, .044]) * smooth((abs_x-.059)/.011)
         ear_move = (mirror - EAR)*settings['ear_scale']
         ear_move[:, 0] = side*(ear_move[:, 0] + settings['ear_flare'])
-        ear_move[:, 1] -= .008 + .24*(abs_x - EAR[0])
+        ear_move[:, 1] -= .014 + .38*(abs_x - EAR[0])
         q += ear[:, None] * ear_move
-        cheek = field(mirror, [.052, .785, 1.142], [.029, .046, .032])
+        cheek = field(mirror, [.052, .785, 1.140], [.038, .047, .038])
         q[:, 1] -= settings['cheek_volume']*cheek
-        q[:, 0] += .010*cheek*side*smooth(abs_x/.026)
+        q[:, 0] += .006*cheek*side*smooth(abs_x/.029)
         jowl = field(mirror, [.051, .807, 1.104], [.032, .057, .035])
         q[:, 1] -= settings['jowl_volume']*jowl*.40
         q[:, 0] += side*settings['jowl_volume']*jowl*smooth(abs_x/.035)
@@ -83,12 +83,12 @@ def face_warp(p, settings, eyes=False, oral=False):
         fold_end = smooth((travel+.06)/.20)*smooth((1.15-travel)/.32)
         q[:, 1] += .0028*fold_end*np.exp(-(fold_x/.0036)**2 - ((y-.762)/.024)**2)
         q[:, 0] += x*settings['jaw_width']*field(p, [0, .804, 1.112], [.083, .062, .035])
-        chin = field(p, [0, .785, 1.077], [.050, .040, .021])
-        q[:, 1] -= .008*chin
-        q[:, 2] -= .007*chin
+        chin = field(p, [0, .780, 1.085], [.050, .042, .023])
+        q[:, 1] -= .006*chin
+        q[:, 2] -= .010*chin
         lips = field(p, LIPS, [.025, .018, .011])
         q[:, 1] -= .0022*lips
-        q[:, 2] += .28*(z-LIPS[2])*lips
+        q[:, 2] += .13*(z-LIPS[2])*lips
         q[:, 2] += .0022*field(mirror, [.024, .758, 1.115], [.013, .019, .008])
         forehead = np.exp(-(x/.050)**4 - ((y-.767)/.032)**2)
         for height, length in ((1.222, 1.0), (1.232, .91), (1.242, .77)):
@@ -96,7 +96,7 @@ def face_warp(p, settings, eyes=False, oral=False):
             q[:, 1] += settings['forehead_lines']*length*np.exp(-(d/.0028)**2)*forehead
     neck = smooth((z - 1.038) / 0.070)
     q += (p - HEAD_PIVOT) * (np.array(settings['head_scale']) - 1) * neck[:, None]
-    q[:, 2] += settings['neck_lift']*(1-neck)
+    q[:, 2] += settings['neck_lift']*(1-smooth((z-1.023)/.055))
     q[:, 0] *= .94 + .06*neck
     skull = smooth((z - 1.212)/.072)
     q[:, 0] += x*.10*skull

@@ -53,8 +53,8 @@ def eye_actions(obj, eye_world, mat):
     local = coords(obj.data.vertices)
     world = transformed(local, obj.matrix_world)
     eyeside = np.sign(world[:, 0])
-    d = np.stack(((np.abs(world[:, 0])-eye_world.x)/.0076,
-                  (world[:, 2]-eye_world.z)/.0092), axis=1)
+    d = np.stack(((np.abs(world[:, 0])-eye_world.x)/.0085,
+                  (world[:, 2]-eye_world.z)/.0085), axis=1)
     r = np.linalg.norm(d, axis=1)
     theta = np.arctan2(d[:, 1], d[:, 0])
     bands = (.12*np.sin(theta*19 + r*3) + .11*np.sin(theta*11 - r*4)
@@ -156,7 +156,7 @@ def build(settings):
     scene = portrait_scene()
     target = Vector((0, 0.834, 1.176))
     scene['portrait_target'] = tuple(target)
-    scene['portrait_scale'] = .400
+    scene['portrait_scale'] = .405
     scene['caricature_variant'] = settings['name']
     lighting(scene, target, .12)
     camera(scene, target, scene['portrait_scale'], 0)

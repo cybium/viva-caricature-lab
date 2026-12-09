@@ -12,15 +12,15 @@ from sculpt import smooth
 # Azimuth is measured from the forehead, polar angle from the crown.
 # The center curves run across the scalp; the last five are softer temple/nape waves.
 WAVES = (
-    ([(47, 38), (31, 37), (9, 46), (-20, 52), (-53, 62), (-79, 79)], .143, .026),
-    ([(56, 33), (38, 29), (10, 31), (-25, 32), (-60, 47), (-94, 73)], .141, .030),
-    ([(63, 27), (26, 19), (-8, 14), (-53, 23), (-82, 38), (-109, 68)], .133, .031),
-    ([(75, 18), (129, 11), (-141, 13), (-117, 25), (-111, 41), (-117, 73)], .14, .024),
-    ([(82, 26), (98, 43), (126, 52), (173, 53), (-149, 58), (-136, 87)], .147, .018),
-    ([(48, 42), (58, 49), (73, 58), (81, 66), (85, 78)], .135, .021),
-    ([(65, 40), (81, 47), (92, 54), (97, 65), (94, 84)], .135, .019),
-    ([(96, 55), (112, 73), (118, 86), (116, 102)], .160, .015),
-    ([(-76, 64), (-90, 65), (-104, 75), (-106, 87)], .126, .017),
+    ([(46, 41), (27, 34), (6, 38), (-18, 51), (-42, 55), (-58, 55), (-74, 69)], .108, .036),
+    ([(55, 31), (38, 21), (11, 23), (-19, 33), (-44, 41), (-62, 40), (-89, 62)], .109, .040),
+    ([(65, 23), (45, 13), (8, 8), (-42, 14), (-69, 27), (-86, 37), (-104, 60)], .110, .035),
+    ([(81, 18), (125, 15), (170, 14), (220, 24), (242, 38), (238, 67)], .119, .028),
+    ([(87, 27), (109, 42), (133, 51), (170, 50), (207, 57), (226, 84)], .124, .022),
+    ([(47, 43), (60, 43), (67, 54), (65, 63), (79, 73)], .111, .027),
+    ([(63, 32), (78, 39), (86, 49), (84, 56), (93, 65)], .101, .023),
+    ([(102, 53), (112, 65), (122, 81), (120, 101)], .129, .019),
+    ([(-75, 61), (-88, 62), (-97, 67), (-107, 81)], .112, .020),
     ([(135, 76), (152, 83), (177, 94), (193, 99), (210, 103)], .149, .013),
 )
 
@@ -34,28 +34,32 @@ def sweep_geometry(direction, settings):
     for controls, width, height in WAVES:
         angles = np.deg2rad(np.array(controls, dtype=float))
         angles[:, 0] = np.unwrap(angles[:, 0])
-        path = np.array(catmull([(*p, 0) for p in angles], 4))
+        path = np.array(catmull([(*p, 0) for p in angles], 6))
         curve = directions(path[:, 0], path[:, 1])
-        nearest = np.argmax(direction @ curve.T, axis=1)
-        fraction = nearest/(len(curve)-1)
-        tangent = curve[np.minimum(nearest+1, len(curve)-1)] - curve[np.maximum(nearest-1, 0)]
-        normal = np.cross(curve[nearest], tangent)
+        start, step = curve[:-1], np.diff(curve, axis=0)
+        span_sq = np.sum(step*step, axis=1)
+        projection = direction @ step.T - np.sum(start*step, axis=1)
+        t = np.clip(projection / np.maximum(span_sq, 1e-9), 0, 1)
+        distance_sq = 2 - 2*(direction @ start.T) - 2*t*projection + t*t*span_sq
+        nearest = np.argmin(distance_sq, axis=1)
+        segment_t = t[np.arange(len(direction)), nearest]
+        fraction = (nearest+segment_t)/(len(curve)-1)
+        hit = start[nearest] + segment_t[:, None]*step[nearest]
+        normal = np.cross(hit, step[nearest])
         normal /= np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-10)
-        chord = np.linalg.norm(direction - curve[nearest], axis=1)
+        chord = np.linalg.norm(direction-hit, axis=1)
         offset = chord*np.sign(np.sum(normal*direction, axis=1))
         taper = .32 + .68*np.sin(np.pi*fraction)**.55
         heights.append(height*taper*np.exp(-.5*(chord/width)**2))
         offsets.append(offset)
         along.append(fraction)
     heights = np.array(heights)
-    dominant = heights.argmax(axis=0)
-    cells = np.arange(len(direction))
-    offset = np.array(offsets)[dominant, cells]
-    along = np.array(along)[dominant, cells]
-    # Near-equal crests roll into a gentle joint without an interlocking tube seam.
-    relief = np.sum(heights**5, axis=0)**.2
-    groove = np.sin(offset*152 + 1.7*np.sin(9*along)) + .42*np.sin(offset*253 - 3*along)
-    return settings['lift']*relief + .0008*groove, groove
+    weights = heights**7
+    relief = np.sum(weights, axis=0)**(1/7)
+    offset, along = np.array(offsets), np.array(along)
+    grain = np.sin(offset*142 + .80*np.sin(8*along)) + .35*np.sin(offset*222 - 2*along)
+    groove = np.sum(weights*grain, axis=0)/np.maximum(np.sum(weights, axis=0), 1e-30)
+    return settings['lift']*relief + .00044*groove, groove
 
 
 def sculpted_hair(surface, rig, center, settings):
@@ -64,22 +68,24 @@ def sculpted_hair(surface, rig, center, settings):
     angle = np.abs(azimuth)
     front = np.maximum(0, np.cos(azimuth))
     back = np.maximum(0, -np.cos(azimuth))
-    recession = np.exp(-((angle-.90)/.24)**2)
-    sideburn = np.exp(-((angle-1.38)/.14)**2)
-    hairline = np.deg2rad(82 - 29*front**.66 + 43*back**.74 - 9*recession + 9*sideburn
-                         - 3*np.sin(azimuth*2))
+    recession = np.exp(-((angle-.78)/.22)**2)
+    sideburn = np.exp(-((angle-1.10)/.17)**2)
+    ear_notch = np.exp(-((angle-1.69)/.27)**2)
+    front_sweep = 8*np.exp(-((azimuth+.41)/.31)**2) - 7*np.exp(-((azimuth-.25)/.24)**2)
+    hairline = np.deg2rad(83 - 30*front**.65 + 41*back**.74 - 5*recession
+                         + 8*sideburn - 17*ear_notch + front_sweep)
     fraction = np.arange(1, rows+1)[:, None]/rows
     polar = fraction*hairline[None, :]
     az = np.broadcast_to(azimuth, polar.shape)
     array = directions(az, polar).reshape((-1, 3))
     relief, grain = sweep_geometry(array, settings)
     edge = np.broadcast_to(fraction, polar.shape).ravel()
-    taper = smooth((1.005-edge)/.12)
+    taper = smooth((1.013-edge)/.084)
     sides = (np.exp(-((angle-1.35)/.55)**2)*np.sin(polar)**2).ravel()
-    lift = (.0068 + .006*sides + relief)*taper - .0012
+    lift = (.006 + .007*sides + relief)*taper - .0013
     verts = []
     root = surface.tree.ray_cast(center, Vector((0, 0, 1)))[0]
-    verts.append(root + Vector((0, 0, .022)))
+    verts.append(root + Vector((0, 0, .025)))
     for xyz, distance in zip(array, lift):
         direction = Vector(xyz)
         loc = surface.tree.ray_cast(center, direction)[0]
@@ -98,9 +104,9 @@ def sculpted_hair(surface, rig, center, settings):
         last = 1+(rows-1)*cols
         faces.append((last+k, last+j, inner))
     salt = np.exp(-((angle-1.40)/.52)**2)[None, :]*np.sin(polar)**2
-    streak = smooth((grain+.25)/1.45)*(.22+.55*salt.ravel())
+    streak = smooth((grain+.05)/1.25)*(.40+.58*salt.ravel())
     pigments = np.array([.016, .012, .010]) + (
-        .10*salt.ravel() + .105*streak*settings['silver']
+        .073*salt.ravel() + .126*streak*settings['silver']
     )[:, None]*np.array([.85, .83, .81])
     pigments *= (.62 + .38*taper[:, None])
     colors = np.vstack(([.030, .023, .019], pigments, [.02, .014, .012]))

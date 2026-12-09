@@ -7,20 +7,21 @@ EXPRESSIONS = {
         'fu_eyeWideLeft': 0.45, 'fu_mouthPressLeft': 0.45, 'fu_mouthLeft': 0.32,
     }, (2, -3, 4)),
     'stern': ('STERN', {
-        'fu_browDownLeft': 1.32, 'fu_browDownRight': 1.32, 'fu_eyeSquintLeft': 0.41,
-        'fu_eyeSquintRight': 0.41, 'fu_mouthPressLeft': 0.65, 'fu_mouthPressRight': 0.65,
-        'fu_mouthFrownLeft': 0.45, 'fu_mouthFrownRight': 0.45,
+        'fu_browDownLeft': 1.30, 'fu_browDownRight': .70, 'fu_browOuterUpRight': .68,
+        'fu_eyeSquintLeft': .39, 'fu_eyeWideRight': .43, 'fu_mouthPressLeft': .52,
+        'fu_mouthPressRight': .27, 'fu_mouthFrownLeft': .26, 'fu_mouthFrownRight': .21,
+        'fu_jawForward': .13,
     }, (5, -2, -8)),
     'amused_smirk': ('AMUSED SMIRK', {
         'fu_mouthSmileLeft': 1.22, 'fu_cheekSquintLeft': 0.65, 'fu_eyeSquintLeft': 0.52,
         'fu_eyeSquintRight': 0.22, 'fu_browOuterUpRight': 0.6, 'fu_mouthDimpleLeft': 0.36,
     }, (-2, 3, -4)),
     'laugh': ('LAUGH', {
-        'fu_jawOpen': 1.05, 'fu_mouthSmileLeft': 1.43, 'fu_mouthSmileRight': 1.43,
+        'fu_jawOpen': 1.14, 'fu_mouthSmileLeft': 1.43, 'fu_mouthSmileRight': 1.43,
         'fu_mouthUpperUpLeft': .37, 'fu_mouthUpperUpRight': .37,
         'fu_cheekSquintLeft': 1.03, 'fu_cheekSquintRight': 1.03, 'fu_eyeSquintLeft': 0.70,
         'fu_eyeSquintRight': 0.70, 'fu_eyeBlinkLeft': 0.39, 'fu_eyeBlinkRight': 0.39,
-        'fu_browInnerUp': .27,
+        'fu_browInnerUp': .27, 'fu_tongueOut': .17,
     }, (-11, 4, 8)),
     'shocked': ('SHOCKED', {
         'fu_browInnerUp': 1.13, 'fu_browOuterUpLeft': 1.03, 'fu_browOuterUpRight': 1.03,

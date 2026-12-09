@@ -42,13 +42,16 @@ class Surface:
         w = np.dot(np.cross(ab, d), cross) * inv
         return location, self.triangles[index], (1 - v - w, v, w)
 
-    def anchor_keys(self, obj, anchors, choose):
+    def anchor_keys(self, obj, anchors, choose, project_on=None):
         body_keys = self.obj.data.shape_keys
         body_world = self.obj.matrix_world
         face_rest = coords(body_keys.reference_key.data)
         attachments = np.array([anchor[0] for anchor in anchors])
         barycentric = np.array([anchor[1] for anchor in anchors])
         rest = coords(obj.data.vertices)
+        if project_on is not None:
+            clearance = np.array([point[1] - project_on.front(point[0], point[2])[0].y for point in rest])
+            target_keys = project_on.obj.data.shape_keys.key_blocks
         obj.shape_key_add(name='Basis', from_mix=False)
         for source in body_keys.key_blocks:
             if not choose(source.name):
@@ -58,7 +61,15 @@ class Surface:
             if np.max(np.abs(velocity)) < 1e-7:
                 continue
             key = obj.shape_key_add(name=source.name, from_mix=False)
-            set_coords(key.data, rest + velocity)
+            posed = rest + velocity
+            if project_on is not None and source.name in target_keys:
+                target = transformed(coords(target_keys[source.name].data), project_on.obj.matrix_world)
+                tree = BVHTree.FromPolygons(target, project_on.triangles, all_triangles=True)
+                for i, (x, _, z) in enumerate(posed):
+                    hit = tree.ray_cast(Vector((x, -1, z)), Vector((0, 1, 0)))[0]
+                    if hit:
+                        posed[i, 1] = hit.y + clearance[i]
+            set_coords(key.data, posed)
             key.slider_max = 2.0
             key.value = 0.0
 
@@ -133,7 +144,9 @@ def face_hair(surface, brow_proxy, rig, eye, lip_z, settings):
             sections.reverse()
         hair_patch(brows, anchor, colors, surface, brow_proxy, sections, .0037, True)
     b = painted_hair(brows, 'Eyebrows', colors)
-    brow_proxy.anchor_keys(b, anchor, lambda n: n.startswith(('fu_brow', 'fu_eyeWide', 'fu_eyeSquint')))
+    brow_proxy.anchor_keys(b, anchor,
+                           lambda n: n.startswith(('fu_brow', 'fu_eyeWide', 'fu_eyeSquint')),
+                           project_on=surface)
     weight(b, rig, 'head')
     yield b
 
