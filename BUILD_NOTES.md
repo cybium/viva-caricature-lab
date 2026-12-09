@@ -23,3 +23,6 @@ Dispatch the `Caricature lab` workflow with `v4_clay_hybrid`. A `full` run build
 ## V4 likeness revision
 
 The source scene already has age and proportion authoring keys. The checked-in `Production/ThirdParty` assets expose faceunits, visemes and proxy meshes; they do not include separate compatible macro target files to fit this face. The revision uses measured landmark displacements across the neutral and expression meshes. Hair ridges are sculpted into one closed radial surface fitted to the head; the moustache is a single fitted surface driven by the upper lip and cheek triangles.
+
+- [48429062418](https://github.com/cybium/viva-caricature-lab/actions/runs/48429062418): first resculpt corrected the skin hue and exposed the upper tooth row. The comparison rejected the block-like hairline and brow clipping in surprise.
+- [48430289325](https://github.com/cybium/viva-caricature-lab/actions/runs/48430289325): reprojected the moving brows onto the face and opened the ear notch. The comparison still showed a cap-like top, excessive periodic skin shading and tooth proxy penetration in the wide laugh.

@@ -177,11 +177,12 @@ class Shells:
             if radial.length < 0.01:
                 radial = Vector((0, 0, 1)).cross(tangent).normalized()
             normal = tangent.cross(radial)
+            width, depth = float(widths[i]), float(depths[i])
             for j in range(sides):
                 theta = math.tau * j / sides
                 ripple = 1 + 0.095 * math.cos(flutes * theta + i * 0.13) if flutes else 1
-                self.verts.append(p + ripple * (widths[i] * math.cos(theta) * radial
-                                                 + depths[i] * math.sin(theta) * normal))
+                self.verts.append(p + ripple * (width * math.cos(theta) * radial
+                                                 + depth * math.sin(theta) * normal))
                 self.tube_uv[start + i*sides + j] = (j/sides, i/max(1, count - 1))
         for i in range(count if closed else count - 1):
             a, b = start + sides * i, start + sides * ((i + 1) % count)
