@@ -146,8 +146,10 @@ def face_hair(surface, brow_proxy, rig, eye, lip, nose, mouth, settings):
     yield m
 
     # ---- thick bushy brows sitting on the brow ridge ----
+    shell, anchors, colors = Shells(), [], []
+    palette = {'base': np.array([.0135, .011, .009]), 'silver': np.array([.085, .084, .082])}
     for side in (-1, 1):
-        sections, anchors, colors = [], [], []
+        sections = []
         count = 33
         for i in range(count):
             t = i/(count - 1)
@@ -158,19 +160,18 @@ def face_hair(surface, brow_proxy, rig, eye, lip, nose, mouth, settings):
             height = .0086*(.62 + .38*math.sin(math.pi*t)**.45)*(1 - .30*tail) + .0004
             depth = .0074*(.72 + .28*math.sin(math.pi*t)**.4)
             sections.append((x, center, height, depth, t))
-        palette = {'base': np.array([.0135, .011, .009]), 'silver': np.array([.085, .084, .082])}
+
         def brow_sampler(x, z, target=brow_proxy):
             location, ids, fractions = surface.front(x, z)
             _, ids, fractions = target.nearest(location + Vector((0, 0, -.011)))
             return location, ids, fractions
-        shell = Shells()
         hair_mass(shell, anchors, colors, brow_sampler, sections, 14, palette, seed=5 + side)
-        b = painted_hair(shell, 'Eyebrows', colors, palette, 'Eyebrows')
-        brow_proxy.anchor_keys(b, anchors,
-                               lambda n: n.startswith(('fu_brow', 'fu_eyeWide', 'fu_eyeSquint')),
-                               project_on=surface)
-        weight(b, rig, 'head')
-        yield b
+    b = painted_hair(shell, 'Eyebrows', colors, palette, 'Eyebrows')
+    brow_proxy.anchor_keys(b, anchors,
+                           lambda n: n.startswith(('fu_brow', 'fu_eyeWide', 'fu_eyeSquint')),
+                           project_on=surface)
+    weight(b, rig, 'head')
+    yield b
 
 
 def glasses(surface, rig, eye, ear):
