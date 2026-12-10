@@ -6,6 +6,7 @@ import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 
+from clay import strand_normal
 from mesh import Shells, catmull, coords, material, mesh_object, recalculate, set_coords, transformed, vertex_color, weight
 from sculpt import smooth
 
@@ -86,6 +87,7 @@ def hair_mass(shell, anchors, pigments, sampler, sections, sides, palette, seed=
             dz = half_height*math.sin(theta)
             dy = -depth*(.5 + .5*math.cos(theta)) + .0014
             shell.verts.append(location + Vector((0, dy, dz)))
+            shell.tube_uv[len(shell.verts) - 1] = ((k + .5)/sides, (t + 1)/2)
             anchors.append((ids, fractions))
             grain = .5 + .5*math.sin(6.2*t + 2.4*math.sin(2.7*t) + 1.8*math.sin(math.tau*k/sides + .9))
             silver = palette['base'] + palette['silver']*grain*(.30 + .70*abs(2*t - 1))
@@ -115,6 +117,14 @@ def painted_hair(shell, name, colors, palette, hair_name):
     shader.inputs['Specular IOR Level'].default_value = .18
     obj = mesh_object(hair_name, shell.verts, shell.faces, [mat])
     recalculate(obj)
+    uv = obj.data.uv_layers.new(name='Strand direction')
+    for polygon in obj.data.polygons:
+        coords_uv = [shell.tube_uv.get(i, (0, 0)) for i in polygon.vertices]
+        seam = max(c for c, _ in coords_uv) - min(c for c, _ in coords_uv) > .5
+        for loop, (c, d) in zip(polygon.loop_indices, coords_uv):
+            uv.uv[loop].vector = (c + int(seam and c < .5), d)
+    strand_normal(mat, 'Strand direction', 'Facial hair • carved strands', 256,
+                  freq=11 if hair_name == 'Moustache' else 9, drift=.9, strength=.55)
     vertex_color(obj, mat, np.array(colors))
     for polygon in obj.data.polygons:
         polygon.use_smooth = True

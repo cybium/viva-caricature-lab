@@ -8,6 +8,7 @@ from mathutils import Vector
 
 from mesh import coords, material, mesh_object, recalculate, vertex_color, weight
 from sculpt import smooth
+from clay import strand_normal
 
 
 # Hairline measured as polar angle from the crown, azimuth 0 at the forehead.
@@ -112,6 +113,19 @@ def sculpted_hair(surface, rig, center, settings):
     shader.inputs['Specular IOR Level'].default_value = .11
     obj = mesh_object('Hair • continuous swept clay sculpt', verts, faces, [mat])
     recalculate(obj)
+    uv = obj.data.uv_layers.new(name='Hair strands')
+    position = coords(obj.data.vertices) - np.array(center)
+    direction = position/np.maximum(np.linalg.norm(position, axis=1, keepdims=True), 1e-7)
+    az_map = np.arctan2(direction[:, 0], -direction[:, 1])
+    polar_map = np.arccos(np.clip(direction[:, 2], -1, 1))
+    u = (az_map + math.pi)/(2*math.pi)
+    v = polar_map/math.pi
+    for polygon in obj.data.polygons:
+        ids = list(polygon.vertices)
+        seam = max(u[ids]) - min(u[ids]) > .5
+        for loop, i in zip(polygon.loop_indices, ids):
+            uv.uv[loop].vector = (u[i] + int(seam and u[i] < .5), v[i])
+    strand_normal(mat, 'Hair strands', 'Hair • carved strand normals', 512, freq=46, drift=1.5, strength=.72)
     for polygon in obj.data.polygons:
         polygon.use_smooth = True
     position = coords(obj.data.vertices) - np.array(center)

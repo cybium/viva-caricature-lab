@@ -78,6 +78,30 @@ def surface_detail(body, material, creases):
     tree.links.new(separate.outputs['Green'], shader.inputs['Roughness'])
 
 
+def strand_normal(material, uv_name, name, size=512, freq=26, drift=1.4, strength=.75):
+    """Fine carved strand grooves running along the loft direction."""
+    v, u = np.mgrid[0:size, 0:size]/(size - 1)
+    wave = np.sin(2*np.pi*(freq*u + drift*np.sin(2*np.pi*(2*v + .2)) + .012*np.sin(2*np.pi*7*v)))
+    height = .62*wave
+    height += .30*np.sin(2*np.pi*((freq*2.3)*u - .8*np.sin(2*np.pi*3*v + 1.1)))
+    height += .22*np.sin(2*np.pi*(freq*.55*u))*np.sin(2*np.pi*5*v + .4)
+    slope = (np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1))*2.2
+    normal = np.stack((-slope, np.zeros_like(slope), np.ones_like(slope)), axis=-1)
+    normal /= np.linalg.norm(normal, axis=-1, keepdims=True)
+    tex = image(name, normal*.5 + .5)
+    tree = material.node_tree
+    lookup = tree.nodes.new('ShaderNodeUVMap')
+    lookup.uv_map = uv_name
+    texture = tree.nodes.new('ShaderNodeTexImage')
+    texture.image = tex
+    tree.links.new(lookup.outputs['UV'], texture.inputs['Vector'])
+    normals = tree.nodes.new('ShaderNodeNormalMap')
+    normals.uv_map = uv_name
+    normals.inputs['Strength'].default_value = strength
+    tree.links.new(texture.outputs['Color'], normals.inputs['Color'])
+    tree.links.new(normals.outputs['Normal'], tree.nodes.get('Principled BSDF').inputs['Normal'])
+
+
 def hair_grooves(shell, obj, material):
     uv = obj.data.uv_layers.new(name='Strand direction')
     for polygon in obj.data.polygons:
