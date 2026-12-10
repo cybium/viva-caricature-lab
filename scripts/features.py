@@ -218,7 +218,7 @@ def glasses(surface, rig, eye, ear):
         e = Vector((sign*ear.x*.97, ear.y + .010, ear.z + .016))
         arm = catmull([hinge_end, (sign*(outer_x + .010), outer_y - shift + .030, hinge_end.z),
                        e, e + Vector((0, .015, -.009))], 5)
-        for pos in arm[3:-3]:
+        for pos in arm[1:-2]:
             temple = surface.tree.ray_cast(Vector((sign, pos.y, pos.z)), Vector((-sign, 0, 0)))[0]
             if temple:
                 pos.x = sign*max(abs(pos.x), abs(temple.x) + .0035)
