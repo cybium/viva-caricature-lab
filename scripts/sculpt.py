@@ -54,7 +54,7 @@ def face_warp(p, settings, eyes=False, oral=False):
         socket = field(mirror, EYE, [.032, .042, .030])
         q[:, 1] += settings['eye_socket_depth']*socket*(1 if eyes else 1)
         if eyes:
-            q[:, 1] -= .0022
+            q[:, 1] -= .0030
             q[:, 2] += .03*dz
             q[:, 0] *= 1.01
         else:
@@ -229,7 +229,7 @@ def face_warp(p, settings, eyes=False, oral=False):
         local_eye = EYE[None, :]*np.concatenate((sign, np.ones_like(sign), np.ones_like(sign)), axis=1)
         centre = HEAD_PIVOT[None, :] + (local_eye - HEAD_PIVOT[None, :])*np.array(settings['head_scale'])
         radius = (q - centre)/np.array(settings['head_scale'])
-        q = centre + radius*np.array([1.02, 1.0, 1.02])
+        q = centre + radius*np.array([1.10, 1.06, 1.10])
     if oral:
         q[:, 1] -= 0.002*field(p, [0, .781, 1.113], [.041, .042, .039])
     return q

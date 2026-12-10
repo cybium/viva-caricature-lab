@@ -103,9 +103,9 @@ def eye_actions(obj, eye_world, iris, sclera):
     theta = np.arctan2(world[:, 2] - eye_world.z, np.abs(world[:, 0]) - eye_world.x)
     bands = (.12*np.sin(theta*19 + rho*620) + .11*np.sin(theta*11 - rho*760)
              + .052*np.sin(theta*33 + rho*1100))
-    pupil = smooth((.0019 - rho)/.0006)
-    iris_mask = smooth((.0052 - rho)/.0005)
-    limbal = smooth((.0060 - rho)/.0006)
+    pupil = smooth((.0022 - rho)/.0006)
+    iris_mask = smooth((.0060 - rho)/.0005)
+    limbal = smooth((.0069 - rho)/.0006)
     sclera_colour = np.array([.82, .785, .735])
     iris_colour = np.array([.070, .028, .011]) + bands[:, None]*[.085, .042, .020]
     tone = sclera_colour*(1 - iris_mask[:, None]) + iris_mask[:, None]*(iris_colour*(.52 + .48*limbal[:, None]))

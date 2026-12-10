@@ -28,7 +28,7 @@ def edge_angle(azimuth):
     angle = np.abs(azimuth)
     table = np.array(HAIRLINE)
     base = np.interp(angle, table[:, 0], table[:, 1])
-    base += (2.4*np.sin(3.3*azimuth + .4) + 1.4*np.sin(7.1*azimuth - 1.2))*np.exp(-(angle/1.35)**4)
+    base += (3.8*np.sin(4.5*azimuth + .3) + 2.1*np.sin(9.1*azimuth - .8))*np.exp(-(angle/1.30)**4)
     part = 3.0*np.exp(-((azimuth + .58)/.24)**2)
     return np.deg2rad(base + part)
 
@@ -126,8 +126,10 @@ def sculpted_hair(surface, rig, center, settings):
     silver = settings['silver']*(.62*blotch**1.10 + .62*temples + .46*streak*(.38 + .62*blotch))
     silver = np.clip(silver, 0, 1.08)
     valleys = np.exp(-(crest/0.13)**2)
-    pigments = np.array([.0335, .0275, .0225]) + silver[:, None]*np.array([.205, .207, .212])
-    pigments *= (1 - .55*valleys)[:, None]
+    pigments = np.array([.030, .0245, .020]) + silver[:, None]*np.array([.215, .217, .222])
+    pigments *= (1 - .58*valleys)[:, None]
+    roots = smooth((np.clip(polar_v/np.maximum(1e-6, np.interp(np.abs(az_v), np.array(HAIRLINE)[:, 0], np.deg2rad(np.array(HAIRLINE)[:, 1]))), 0, 1) - .55)/.45)
+    pigments *= (1 - .22*roots)[:, None]
     vertex_color(obj, mat, pigments)
     weight(obj, rig, 'head')
     obj['sculpted_surface'] = 'One solid scalp cap with swept carved waves'

@@ -125,7 +125,7 @@ def face_hair(surface, brow_proxy, rig, eye, lip, nose, mouth, settings):
     # ---- one continuous walrus moustache, wider than the mouth ----
     half = abs(mouth.x)*1.16
     top = nose.z - .0015
-    bottom = lip.z - .0055
+    bottom = lip.z - .0035
     sections, anchors, colors = [], [], []
     count = 49
     for i in range(count):
@@ -134,9 +134,9 @@ def face_hair(surface, brow_proxy, rig, eye, lip, nose, mouth, settings):
         taper = 1 - float(smooth((s - .60)/.40))
         center = (top + bottom)/2 - .0055*s**1.9
         height = (top - bottom)/2*taper + .00035
-        depth = .0190*(.64 + .36*math.cos(math.pi*min(s, 1)))
+        depth = .0160*(.64 + .36*math.cos(math.pi*min(s, 1)))
         sections.append((t*half, center, height, depth, t))
-    palette = {'base': np.array([.0160, .0135, .0115]), 'silver': np.array([.052, .051, .050])}
+    palette = {'base': np.array([.040, .034, .028]), 'silver': np.array([.115, .113, .110])}
     shell = Shells()
     anchors, colors = [], []
     hair_mass(shell, anchors, colors, surface.front, sections, 16, palette, seed=3, push=.0018)
@@ -148,7 +148,7 @@ def face_hair(surface, brow_proxy, rig, eye, lip, nose, mouth, settings):
 
     # ---- thick bushy brows sitting on the brow ridge ----
     shell, anchors, colors = Shells(), [], []
-    palette = {'base': np.array([.026, .022, .019]), 'silver': np.array([.070, .068, .066])}
+    palette = {'base': np.array([.036, .031, .026]), 'silver': np.array([.105, .103, .100])}
     for side in (-1, 1):
         sections = []
         count = 33
@@ -158,7 +158,7 @@ def face_hair(surface, brow_proxy, rig, eye, lip, nose, mouth, settings):
             arch = math.sin(math.pi*min(1, t*1.03))**0.62
             tail = float(smooth((t - .72)/.28))
             center = eye.z + .0078 + .0125*arch - .0028*tail + .0004*math.sin(43*t)
-            height = .0112*(.66 + .34*math.sin(math.pi*t)**.45)*(1 - .40*tail) + .0004
+            height = .0100*(.66 + .34*math.sin(math.pi*t)**.45)*(1 - .45*tail) + .0004
             depth = .0100*(.70 + .30*math.sin(math.pi*t)**.4)
             sections.append((x, center, height, depth, t))
 

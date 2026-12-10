@@ -7,8 +7,8 @@
       1.28
     ],
     "skull_widen": 0.05,
-    "eye_socket_depth": 0.0018,
-    "eye_opening": 0.0105,
+    "eye_socket_depth": 0.0012,
+    "eye_opening": 0.012,
     "brow_ridge": 0.0115,
     "ear_scale": [
       0.5,
