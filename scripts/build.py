@@ -113,14 +113,14 @@ def add_iris_discs(obj, eye_world):
     for sign in (-1, 1):
         side = world[np.sign(world[:, 0]) == sign]
         front = side[:, 1].min()
-        center = Vector((sign*abs(eye_world.x), front - .0007, eye_world.z + .0012))
-        radii = [.0022, .0042, .0056]
+        center = Vector((sign*abs(eye_world.x), front - .0009, eye_world.z - .0012))
+        radii = [.0024, .0046, .0062]
         rings = []
         for r in radii:
             row = []
             for k in range(20):
                 angle = math.tau*k/20
-                depth = (r/.0056)**2*.0016
+                depth = (r/.0062)**2*.0018
                 point = center + Vector((r*math.cos(angle), depth, r*math.sin(angle)))
                 row.append(bm.verts.new(inverse @ point))
             rings.append(row)
@@ -147,8 +147,8 @@ def eye_actions(obj, eye_world, iris, sclera):
     local = coords(obj.data.vertices)
     world = transformed(local, obj.matrix_world)
     eyeside = np.sign(world[:, 0])
-    rho = np.sqrt((np.abs(world[:, 0]) - eye_world.x)**2 + (world[:, 2] - (eye_world.z + .0012))**2)
-    theta = np.arctan2(world[:, 2] - (eye_world.z + .0012), np.abs(world[:, 0]) - eye_world.x)
+    rho = np.sqrt((np.abs(world[:, 0]) - eye_world.x)**2 + (world[:, 2] - (eye_world.z - .0012))**2)
+    theta = np.arctan2(world[:, 2] - (eye_world.z - .0012), np.abs(world[:, 0]) - eye_world.x)
     bands = (.12*np.sin(theta*19 + rho*620) + .11*np.sin(theta*11 - rho*760)
              + .052*np.sin(theta*33 + rho*1100))
     pupil = smooth((.0025 - rho)/.0006)
@@ -224,8 +224,8 @@ def build(settings):
 
     sclera = material('Eyes • warm ivory sclera', [.70, .665, .615], .30)[0]
     iris = material('Eyes • deep brown iris and black pupil', [.085, .036, .014], .42)[0]
-    iris.node_tree.nodes.get('Principled BSDF').inputs['Specular IOR Level'].default_value = .02
-    sclera.node_tree.nodes.get('Principled BSDF').inputs['Specular IOR Level'].default_value = .22
+    iris.node_tree.nodes.get('Principled BSDF').inputs['Specular IOR Level'].default_value = .0
+    sclera.node_tree.nodes.get('Principled BSDF').inputs['Specular IOR Level'].default_value = .05
     eyes = bake_subset(bpy.data.objects['Professor_Eyes'], eyeball,
                        lambda face, base: face.material_index != 2, lambda _: False, [sclera, iris])
     add_iris_discs(eyes, eye)
