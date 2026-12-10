@@ -29,8 +29,8 @@ def edge_angle(azimuth):
     angle = np.abs(azimuth)
     table = np.array(HAIRLINE)
     base = np.interp(angle, table[:, 0], table[:, 1])
-    base += (3.4*np.sin(4.5*azimuth + .3) + 1.9*np.sin(9.1*azimuth - .8))*np.exp(-(angle/1.30)**4)
-    base += 3.2*np.exp(-((azimuth + .32)/.42)**2)
+    base += (4.2*np.sin(4.5*azimuth + .3) + 2.4*np.sin(9.1*azimuth - .8))*np.exp(-(angle/1.30)**4)
+    base += 4.2*np.exp(-((azimuth + .32)/.42)**2) - 1.6*np.exp(-((azimuth - .55)/.40)**2)
     part = 3.0*np.exp(-((azimuth + .58)/.24)**2)
     return np.deg2rad(base + part)
 
@@ -49,7 +49,7 @@ def thickness(az, polar, limit, settings):
     base = .0024 + .0140*crown + .0105*sides + .0022*back
     phase = wave_phase(az, polar)
     crest = (.5 + .5*np.cos(2*np.pi*phase))
-    relief = .0185*settings['lift']*crest**1.2
+    relief = .0195*settings['lift']*crest**1.15
     valley = np.exp(-(crest/.16)**2)
     part = .0060*np.exp(-((az + .63)/.105)**2)*np.exp(-((polar - .42*limit)/.55)**2)
     lobes = .0090*np.exp(-((polar - .30*limit)/.42)**2)*np.exp(-((az + .30)/.50)**2)
@@ -60,7 +60,7 @@ def thickness(az, polar, limit, settings):
     lobes += .0070*np.exp(-((polar - .55*limit)/.40)**2)*np.exp(-((az + 1.25)/.42)**2)
     lobes += .0120*np.exp(-((polar - .62*limit)/.36)**2)*np.exp(-((np.abs(az) - 1.52)/.30)**2)
     rim = smooth((limit - polar)/.16 + .16)
-    return np.maximum(base + (relief - .0040*valley - part + lobes)*rim - .0008, .0014)
+    return np.maximum(base + (relief - .0055*valley - part + lobes)*rim - .0008, .0014)
 
 
 def filtered_scalp(surface, center, az, polar):
@@ -142,8 +142,8 @@ def sculpted_hair(surface, rig, center, settings):
     silver = settings['silver']*(.62*blotch**1.10 + .62*temples + .46*streak*(.38 + .62*blotch))
     silver = np.clip(silver, 0, 1.08)
     valleys = np.exp(-(crest/0.13)**2)
-    pigments = np.array([.030, .024, .0195]) + silver[:, None]*np.array([.195, .197, .203])
-    pigments *= (1 - .50*valleys)[:, None]
+    pigments = np.array([.022, .0175, .014]) + silver[:, None]*np.array([.170, .172, .178])
+    pigments *= (1 - .58*valleys)[:, None]
     roots = smooth((np.clip(polar_v/np.maximum(1e-6, np.interp(np.abs(az_v), np.array(HAIRLINE)[:, 0], np.deg2rad(np.array(HAIRLINE)[:, 1]))), 0, 1) - .55)/.45)
     pigments *= (1 - .22*roots)[:, None]
     vertex_color(obj, mat, pigments)

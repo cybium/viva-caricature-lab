@@ -146,7 +146,7 @@ def face_hair(surface, brow_proxy, rig, eye, lip, nose, mouth, settings):
         height = (top - bottom)/2*taper + .00035
         depth = .0160*(.64 + .36*math.cos(math.pi*min(s, 1)))
         sections.append((t*half, center, height, depth, t))
-    palette = {'base': np.array([.030, .025, .021]), 'silver': np.array([.085, .083, .081])}
+    palette = {'base': np.array([.019, .0155, .0125]), 'silver': np.array([.058, .056, .054])}
     shell = Shells()
     anchors, colors = [], []
     hair_mass(shell, anchors, colors, surface.front, sections, 16, palette, seed=3, push=.0018)

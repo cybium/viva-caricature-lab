@@ -59,7 +59,7 @@ def face_warp(p, settings, eyes=False, oral=False):
             q[:, 0] *= 1.01
         else:
             upper = np.tanh(np.maximum(dz, 0)/.0052)*settings['eye_opening']
-            lower = np.tanh(np.minimum(dz, 0)/.0052)*settings['eye_opening']*.78
+            lower = np.tanh(np.minimum(dz, 0)/.0052)*settings['eye_opening']*.86
             expand = (upper + lower)*np.exp(-(dx/.017)**4)
             q[:, 2] += .185*dz*socket + expand*socket
             # Slight outward flare of the outer corner and a higher outer lid.
@@ -118,6 +118,9 @@ def face_warp(p, settings, eyes=False, oral=False):
         q[:, 2] += .16*(z - 1.139)*tip
         ball = field(p, [0, .7485, 1.1432], [.0145, .0180, .0105])
         q[:, 1] -= .0038*ball
+        tip_ball = field(p, [0, .7460, 1.1405], [.0110, .0130, .0100])
+        q[:, 1] -= .0042*tip_ball
+        q[:, 2] += .0008*tip_ball
         q[:, 2] -= .0014*ball
         for sign in (-1, 1):
             ala = field(mirror, [.0185, .751, 1.132], [.0115, .018, .011])
@@ -126,6 +129,10 @@ def face_warp(p, settings, eyes=False, oral=False):
             q[:, 2] -= .0014*ala
             sulcus = field(mirror, [.026, .754, 1.130], [.008, .012, .008])
             q[:, 1] += .0026*sulcus
+            ala_ball = field(mirror, [.0190, .7500, 1.132], [.0105, .013, .0105])
+            q[:, 1] -= .0038*ala_ball
+            q[:, 2] -= .0010*ala_ball
+            q[:, 0] += sign*.0012*ala_ball
             nostril = field(mirror, [.0118, .7555, 1.1280], [.0058, .010, .0058])
             q[:, 1] += .0018*nostril
             q[:, 2] -= .0006*nostril
@@ -203,7 +210,7 @@ def face_warp(p, settings, eyes=False, oral=False):
         ear = field(mirror, EAR, [.030, .036, .046])*smooth((mirror[:, 0] - .057)/.012)
         ear_move = (mirror - EAR)*settings['ear_scale']
         radius_x, radius_y = mirror[:, 0] - .068, y - .850
-        turn = np.deg2rad(45)
+        turn = np.deg2rad(52)
         ear_move[:, 0] += (np.cos(turn) - 1)*radius_x + np.sin(turn)*radius_y
         ear_move[:, 1] += -np.sin(turn)*radius_x + (np.cos(turn) - 1)*radius_y
         ear_move[:, 0] = side*(ear_move[:, 0] + settings['ear_flare'])
