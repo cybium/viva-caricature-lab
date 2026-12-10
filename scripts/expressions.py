@@ -23,7 +23,7 @@ EXPRESSIONS = {
         'fu_cheekSquintLeft': 0.30, 'fu_cheekSquintRight': 0.30, 'fu_eyeSquintLeft': 0.70,
         'fu_eyeSquintRight': 0.70, 'fu_eyeBlinkLeft': 0.06, 'fu_eyeBlinkRight': 0.06,
         'fu_browInnerUp': .30, 'fu_tongueOut': .22,
-    }, (-11, 4, 8)),
+    }, (-4, 0, 0)),
     'shocked': ('SHOCKED', {
         'fu_browInnerUp': 1.13, 'fu_browOuterUpLeft': 1.03, 'fu_browOuterUpRight': 1.03,
         'fu_eyeWideLeft': 1.03, 'fu_eyeWideRight': 1.03, 'fu_jawOpen': 0.84, 'fu_mouthFunnel': 0.45,
