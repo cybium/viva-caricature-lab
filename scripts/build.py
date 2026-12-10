@@ -109,11 +109,19 @@ def add_iris_discs(obj, eye_world):
     world = transformed(coords(obj.data.vertices), obj.matrix_world)
     inverse = obj.matrix_world.inverted()
     old = len(obj.data.vertices)
-    faces = []
+    centres = []
+    weights = []
     for sign in (-1, 1):
         side = world[np.sign(world[:, 0]) == sign]
         front = side[:, 1].min()
         center = Vector((sign*abs(eye_world.x), front - .0009, eye_world.z - .0065))
+        nearest = int(np.argmin(np.sum((world - np.array(center))**2, axis=1)))
+        centres.append(center)
+        weights.append([(g.group, g.weight) for g in obj.data.vertices[nearest].groups])
+    faces = []
+    ranges = []
+    for center, copy in zip(centres, weights):
+        first = len(bm.verts)
         radii = [.0024, .0046, .0062]
         rings = []
         for r in radii:
@@ -133,14 +141,15 @@ def add_iris_discs(obj, eye_world):
                 nxt = (k + 1) % 20
                 faces.append(bm.faces.new((rings[i][k], rings[i + 1][k],
                                            rings[i + 1][nxt], rings[i][nxt])))
+        ranges.append((first, len(bm.verts), copy))
     for face in faces:
         face.material_index = 1
     bm.to_mesh(obj.data)
     bm.free()
     obj.data.update()
-    if obj.vertex_groups:
-        group = obj.vertex_groups[0]
-        group.add(list(range(old, len(obj.data.vertices))), 1.0, 'REPLACE')
+    for first, last, copy in ranges:
+        for group_index, weight in copy:
+            obj.vertex_groups[group_index].add(list(range(old + first, old + last)), weight, 'REPLACE')
 
 
 def eye_actions(obj, eye_world, iris, sclera):
