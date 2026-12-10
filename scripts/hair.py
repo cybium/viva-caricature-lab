@@ -84,6 +84,92 @@ def filtered_scalp(surface, center, az, polar):
     return unit*radius[:, :, None]
 
 
+LOCKS = (
+    ([(-52, .97), (-40, .70), (-14, .40), (14, .30), (48, .48), (78, .80)], .046),
+    ([(-30, 1.0), (-16, .68), (4, .42), (34, .44), (66, .70), (92, .95)], .048),
+    ([(-8, 1.0), (8, .70), (32, .50), (62, .58), (88, .85)], .042),
+    ([(18, 1.0), (40, .72), (66, .55), (94, .70)], .040),
+    ([(45, 1.0), (66, .74), (90, .62), (115, .80)], .037),
+    ([(75, .95), (92, .68), (112, .52), (132, .68), (150, .92)], .034),
+    ([(120, 1.0), (135, .72), (152, .58), (172, .70), (186, .90)], .031),
+)
+
+
+def lock_ribbons(surface, center, settings, limit_function):
+    verts, faces = [], []
+    for controls, width in LOCKS:
+        path = []
+        for i in range(len(controls) - 1):
+            a, b = controls[i], controls[i + 1]
+            for step in range(7):
+                t = step/7
+                az = math.radians(a[0] + (b[0] - a[0])*t)
+                polar = (a[1] + (b[1] - a[1])*t)*limit_function(az)
+                path.append((az, polar))
+        last = controls[-1]
+        path.append((math.radians(last[0]), last[1]*limit_function(math.radians(last[0]))))
+        points = []
+        for i, (az, polar) in enumerate(path):
+            vector = Vector(directions(np.array([az]), np.array([polar]))[0])
+            hit = surface.tree.ray_cast(center, vector)[0]
+            if hit is None:
+                continue
+            cap = float(thickness(np.array([az]), np.array([polar]),
+                                  np.array([limit_function(az)]), settings)[0])
+            points.append(np.array(hit) + np.array(vector)*(cap + .0055))
+        if len(points) < 3:
+            continue
+        count = len(points)
+        start = len(verts)
+        sides = 9
+        for i, point in enumerate(points):
+            before, after = points[max(i - 1, 0)], points[min(i + 1, count - 1)]
+            tangent = after - before
+            tangent /= max(np.linalg.norm(tangent), 1e-9)
+            radial = np.array(Vector(directions(np.array([path[i][0]]), np.array([path[i][1]]))[0]))
+            across = np.cross(radial, tangent)
+            across /= max(np.linalg.norm(across), 1e-9)
+            s = i/(count - 1)
+            taper = math.sin(math.pi*s)**.5
+            w = width*.5*taper + .0012
+            d = .0105*taper + .0015
+            for k in range(sides):
+                theta = math.tau*k/sides
+                verts.append(tuple(point + across*(w*math.cos(theta)) + radial*(d*math.sin(theta))))
+        for i in range(count - 1):
+            a = start + i*sides
+            for k in range(sides):
+                nxt = (k + 1) % sides
+                faces.append((a + k, a + nxt, a + sides + nxt, a + sides + k))
+        faces.append(tuple(start + k for k in range(sides - 1, -1, -1)))
+        end = start + (count - 1)*sides
+        faces.append(tuple(end + k for k in range(sides)))
+    return verts, faces
+
+
+def fuse_clay(obj, target, material):
+    bpy.ops.object.select_all(action='DESELECT')
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+    obj.data.remesh_voxel_size = .0016
+    obj.data.remesh_voxel_adaptivity = 0.0
+    if bpy.ops.object.voxel_remesh() != {'FINISHED'}:
+        raise RuntimeError('Could not fuse the clay hair')
+    smooth_mesh = obj.modifiers.new('Polish clay joins', 'SMOOTH')
+    smooth_mesh.factor = .42
+    smooth_mesh.iterations = 4
+    bpy.ops.object.modifier_apply(modifier=smooth_mesh.name)
+    obj.data.calc_loop_triangles()
+    if len(obj.data.loop_triangles) > target:
+        decimate = obj.modifiers.new('Mobile hair mesh', 'DECIMATE')
+        decimate.ratio = target/len(obj.data.loop_triangles)
+        bpy.ops.object.modifier_apply(modifier=decimate.name)
+    if not obj.data.materials:
+        obj.data.materials.append(material)
+    for polygon in obj.data.polygons:
+        polygon.use_smooth = True
+
+
 def sculpted_hair(surface, rig, center, settings):
     cols, rows = 168, 42
     azimuth = np.linspace(-math.pi, math.pi, cols, endpoint=False)
@@ -112,8 +198,13 @@ def sculpted_hair(surface, rig, center, settings):
         faces.append((last + k, last + j, len(verts) - 1))
     mat, shader = material('Hair • salt-and-pepper clay', [.020, .017, .015], .74)
     shader.inputs['Specular IOR Level'].default_value = .11
+    lock_verts, lock_faces = lock_ribbons(surface, center, settings,
+                                          lambda a: float(edge_angle(np.array([a]))[0]))
+    offset = len(verts)
+    verts += lock_verts
+    faces += [tuple(i + offset for i in face) for face in lock_faces]
     obj = mesh_object('Hair • continuous swept clay sculpt', verts, faces, [mat])
-    recalculate(obj)
+    fuse_clay(obj, 16_000, mat)
     uv = obj.data.uv_layers.new(name='Hair strands')
     position = coords(obj.data.vertices) - np.array(center)
     direction = position/np.maximum(np.linalg.norm(position, axis=1, keepdims=True), 1e-7)
