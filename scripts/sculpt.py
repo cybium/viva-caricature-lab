@@ -54,7 +54,7 @@ def face_warp(p, settings, eyes=False, oral=False):
         socket = field(mirror, EYE, [.032, .042, .030])
         q[:, 1] += settings['eye_socket_depth']*socket*(1 if eyes else 1)
         if eyes:
-            q[:, 1] -= .0016
+            q[:, 1] -= .0022
             q[:, 2] += .03*dz
             q[:, 0] *= 1.01
         else:
@@ -102,7 +102,7 @@ def face_warp(p, settings, eyes=False, oral=False):
         q[:, 0] -= side*.0035*temple
 
         # ---- nose: wider alar base, rounded ball tip, normal projection ----
-        bridge, _ = segment(p, [0, .759, 1.199], [0, .752, 1.150], [.012, .016, .002])
+        bridge, _ = segment(p, [0, .759, 1.199], [0, .752, 1.150], [.0095, .015, .002])
         q[:, 1] -= .0044*bridge
         nasion = field(p, [0, .757, 1.198], [.011, .016, .014])
         q[:, 1] += .0028*nasion
@@ -189,7 +189,7 @@ def face_warp(p, settings, eyes=False, oral=False):
         ear = field(mirror, EAR, [.030, .036, .046])*smooth((mirror[:, 0] - .057)/.012)
         ear_move = (mirror - EAR)*settings['ear_scale']
         radius_x, radius_y = mirror[:, 0] - .068, y - .850
-        turn = np.deg2rad(37)
+        turn = np.deg2rad(45)
         ear_move[:, 0] += (np.cos(turn) - 1)*radius_x + np.sin(turn)*radius_y
         ear_move[:, 1] += -np.sin(turn)*radius_x + (np.cos(turn) - 1)*radius_y
         ear_move[:, 0] = side*(ear_move[:, 0] + settings['ear_flare'])

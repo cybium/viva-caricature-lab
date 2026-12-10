@@ -28,6 +28,7 @@ def edge_angle(azimuth):
     angle = np.abs(azimuth)
     table = np.array(HAIRLINE)
     base = np.interp(angle, table[:, 0], table[:, 1])
+    base += 1.8*np.sin(5*azimuth + .7)*np.exp(-(angle/1.30)**4)
     part = 3.0*np.exp(-((azimuth + .58)/.24)**2)
     return np.deg2rad(base + part)
 
@@ -102,8 +103,8 @@ def sculpted_hair(surface, rig, center, settings):
             faces.append((i + j, i + cols + j, i + cols + k, i + k))
         last = 1 + (rows - 1)*cols
         faces.append((last + k, last + j, len(verts) - 1))
-    mat, shader = material('Hair • salt-and-pepper clay', [.020, .017, .015], .63)
-    shader.inputs['Specular IOR Level'].default_value = .22
+    mat, shader = material('Hair • salt-and-pepper clay', [.020, .017, .015], .74)
+    shader.inputs['Specular IOR Level'].default_value = .11
     obj = mesh_object('Hair • continuous swept clay sculpt', verts, faces, [mat])
     recalculate(obj)
     for polygon in obj.data.polygons:
@@ -117,9 +118,11 @@ def sculpted_hair(surface, rig, center, settings):
     blotch = (.5 + .5*np.sin(2.2*az_v + 1.7*polar_v + 1.1))*(.5 + .5*np.sin(3.1*az_v - 2.3*polar_v + .3))
     temples = np.exp(-((np.abs(az_v) - 1.38)/.44)**2)*np.sin(polar_v)**1.4
     streak = .5 + .5*np.sin(2*np.pi*phase*2.6 + 1.3*np.sin(2.7*az_v + .5) + 1.7*polar_v)
-    silver = settings['silver']*(.50*blotch**1.15 + .58*temples + .38*streak*(.40 + .60*blotch))
-    silver = np.clip(silver, 0, 1.05)
-    pigments = np.array([.0175, .0140, .0115]) + silver[:, None]*np.array([.200, .202, .208])
+    silver = settings['silver']*(.62*blotch**1.10 + .62*temples + .46*streak*(.38 + .62*blotch))
+    silver = np.clip(silver, 0, 1.08)
+    valleys = np.exp(-(crest/0.13)**2)
+    pigments = np.array([.036, .030, .024]) + silver[:, None]*np.array([.195, .197, .202])
+    pigments *= (1 - .28*valleys)[:, None]
     vertex_color(obj, mat, pigments)
     weight(obj, rig, 'head')
     obj['sculpted_surface'] = 'One solid scalp cap with swept carved waves'

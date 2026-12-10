@@ -123,18 +123,18 @@ def painted_hair(shell, name, colors, palette, hair_name):
 
 def face_hair(surface, brow_proxy, rig, eye, lip, nose, mouth, settings):
     # ---- one continuous walrus moustache, wider than the mouth ----
-    half = abs(mouth.x)*1.08
-    top = nose.z - .0015
-    bottom = lip.z + .0008
+    half = abs(mouth.x)*1.10
+    top = nose.z - .0025
+    bottom = lip.z - .0020
     sections, anchors, colors = [], [], []
     count = 49
     for i in range(count):
         t = -1 + 2*i/(count - 1)
         s = abs(t)
         taper = 1 - float(smooth((s - .60)/.40))
-        center = (top + bottom)/2 - .0050*s**1.9
+        center = (top + bottom)/2 - .0055*s**1.9
         height = (top - bottom)/2*taper + .00035
-        depth = .0104*(.68 + .32*math.cos(math.pi*min(s, 1)))
+        depth = .0138*(.66 + .34*math.cos(math.pi*min(s, 1)))
         sections.append((t*half, center, height, depth, t))
     palette = {'base': np.array([.0160, .0135, .0115]), 'silver': np.array([.052, .051, .050])}
     shell = Shells()
@@ -148,7 +148,7 @@ def face_hair(surface, brow_proxy, rig, eye, lip, nose, mouth, settings):
 
     # ---- thick bushy brows sitting on the brow ridge ----
     shell, anchors, colors = Shells(), [], []
-    palette = {'base': np.array([.0180, .0155, .0135]), 'silver': np.array([.055, .053, .051])}
+    palette = {'base': np.array([.026, .022, .019]), 'silver': np.array([.070, .068, .066])}
     for side in (-1, 1):
         sections = []
         count = 33
@@ -157,9 +157,9 @@ def face_hair(surface, brow_proxy, rig, eye, lip, nose, mouth, settings):
             x = side*(.0115 + t*.0625)
             arch = math.sin(math.pi*min(1, t*1.03))**0.62
             tail = float(smooth((t - .72)/.28))
-            center = eye.z + .0095 + .0100*arch - .0045*tail + .0004*math.sin(43*t)
-            height = .0093*(.60 + .40*math.sin(math.pi*t)**.45)*(1 - .32*tail) + .0004
-            depth = .0080*(.70 + .30*math.sin(math.pi*t)**.4)
+            center = eye.z + .0078 + .0125*arch - .0028*tail + .0004*math.sin(43*t)
+            height = .0098*(.66 + .34*math.sin(math.pi*t)**.45)*(1 - .40*tail) + .0004
+            depth = .0068*(.70 + .30*math.sin(math.pi*t)**.4)
             sections.append((x, center, height, depth, t))
 
         def brow_sampler(x, z, target=brow_proxy):
@@ -176,7 +176,7 @@ def face_hair(surface, brow_proxy, rig, eye, lip, nose, mouth, settings):
 
 
 def glasses(surface, rig, eye, ear):
-    rim = material('Spectacles • dark bronze', (0.030, 0.017, 0.011), 0.30, 0.65)[0]
+    rim = material('Spectacles • dark bronze', (0.052, 0.030, 0.018), 0.32, 0.55)[0]
     hardware = material('Spectacles • bronze hinges', (0.17, 0.090, 0.042), 0.28, 0.75)[0]
     shell = Shells()
     outline = [(-1, .70), (-.86, .96), (.84, .96), (1, .68), (.96, -.52),
@@ -200,7 +200,7 @@ def glasses(surface, rig, eye, ear):
         # keep the whole frame in front of the cheek and the nose bridge
         shift = max(0, max(p.y - surface.front(p.x, p.z)[0].y + .0048 for p in ring))
         ring = [p - Vector((0, shift, 0)) for p in ring]
-        shell.tube(ring, [.00185]*len(ring), [.00155]*len(ring), sides=8, closed=True)
+        shell.tube(ring, [.00215]*len(ring), [.00175]*len(ring), sides=8, closed=True)
         hinge_start = Vector(ring_point(.97, .63, sign))
         hinge_start.y -= shift
         hinge_end = hinge_start + Vector((sign*.0050, .0050, .0004))

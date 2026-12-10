@@ -60,7 +60,7 @@ def skin_color(body, mat, settings, eye, lip, nose, mouth, creases):
     for sign in (-1, 1):
         fold, _ = segment(p, [sign*.023, nose.y + .005, nose.z - .003],
                           [sign*.036, lip.y + .007, lip.z - .001], [.0045, .014, .0045])
-        color -= .020*fold[:, None]
+        color -= .016*fold[:, None]
         marionette, _ = segment(p, [sign*.034, lip.y + .009, lip.z - .004],
                                 [sign*.047, lip.y + .024, lip.z - .035], [.005, .014, .005])
         color -= .012*marionette[:, None]
@@ -71,13 +71,13 @@ def skin_color(body, mat, settings, eye, lip, nose, mouth, creases):
     under = np.exp(-((z - (eye.z - .017))/.006)**2)*np.exp(-((mirror[:, 0] - eye.x)/.020)**4)
     color -= .012*under[:, None]
     eye_socket = np.exp(-((z - eye.z)/.016)**2)*np.exp(-((mirror[:, 0] - eye.x)/.024)**4)
-    color -= .012*eye_socket[:, None]
+    color -= .008*eye_socket[:, None]
 
     # Vermilion, mouth line, nostrils and a soft corner shadow.
     lip_mask = np.exp(-((z - lip.z)/.0105)**2)*np.exp(-(x/.031)**4)
     lip_mask *= np.exp(-((y - lip.y)/.016)**2)
     lip_colour = linear_srgb(settings['lip_srgb'])
-    color += (lip_mask*(.74 + .16*np.exp(-((z - lip.z + .004)/.006)**2)))[:, None]*(lip_colour - base)
+    color += (lip_mask*(.88 + .12*np.exp(-((z - lip.z + .004)/.006)**2)))[:, None]*(lip_colour - base)
     line = np.exp(-((z - lip.z - .0005)/.0011)**2)*np.exp(-(x/.030)**4)
     color -= .65*line[:, None]*np.abs(lip_colour)*.55
     for sign in (-1, 1):
@@ -158,8 +158,8 @@ def build(settings):
     nose_tip = xyz(NOSE)
 
     skin, shader = material('Mehta • warm umber skin', linear_srgb(settings['skin_srgb']), 0.60)
-    shader.inputs['Specular IOR Level'].default_value = .24
-    shader.inputs['Subsurface Weight'].default_value = .045
+    shader.inputs['Specular IOR Level'].default_value = .20
+    shader.inputs['Subsurface Weight'].default_value = .025
     shader.inputs['Subsurface Scale'].default_value = 0.006
     original = bpy.data.objects['Professor_Body']
     body_cut = (original.matrix_world.inverted() @ Vector((0, 0, .943))).z
@@ -169,8 +169,9 @@ def build(settings):
     skin_color(body, skin, settings, eye, lip, nose, mouth, creases)
     surface_detail(body, skin, creases)
 
-    sclera = material('Eyes • warm ivory sclera', [.70, .665, .615], .22)[0]
-    iris = material('Eyes • deep brown iris and black pupil', [.085, .036, .014], .20)[0]
+    sclera = material('Eyes • warm ivory sclera', [.70, .665, .615], .30)[0]
+    iris = material('Eyes • deep brown iris and black pupil', [.085, .036, .014], .42)[0]
+    iris.node_tree.nodes.get('Principled BSDF').inputs['Specular IOR Level'].default_value = .10
     eyes = bake_subset(bpy.data.objects['Professor_Eyes'], eyeball,
                        lambda face, base: face.material_index != 2, lambda _: False, [sclera, iris])
     eye_actions(eyes, eye, iris, sclera)
