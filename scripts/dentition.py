@@ -20,8 +20,8 @@ def upper_band(shell, lip, material=0):
         bulge = .00055*math.cos(2*math.pi*x/.0086)
         for j in range(rows):
             v = j/(rows - 1)
-            z = lip.z - .0010 + (v - .5)*.0180
-            shell.verts.append(Vector((x, lip.y + .0120 + arch + bulge, z)))
+            z = lip.z - .0040 + (v - .5)*.0160
+            shell.verts.append(Vector((x, lip.y + .0060 + arch + bulge, z)))
     for i in range(cols - 1):
         for j in range(rows - 1):
             a = first + i*rows + j

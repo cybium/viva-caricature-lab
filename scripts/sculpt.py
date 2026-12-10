@@ -239,7 +239,7 @@ def face_warp(p, settings, eyes=False, oral=False):
         local_eye = EYE[None, :]*np.concatenate((sign, np.ones_like(sign), np.ones_like(sign)), axis=1)
         centre = HEAD_PIVOT[None, :] + (local_eye - HEAD_PIVOT[None, :])*np.array(settings['head_scale'])
         radius = (q - centre)/np.array(settings['head_scale'])
-        q = centre + radius*np.array([.95, .92, .95])
+        q = centre + radius*np.array([1.00, .97, 1.00])
     if oral:
         q[:, 1] -= 0.002*field(p, [0, .781, 1.113], [.041, .042, .039])
     return q

@@ -17,9 +17,9 @@ EXPRESSIONS = {
         'fu_eyeSquintRight': 0.22, 'fu_browOuterUpRight': 0.6, 'fu_mouthDimpleLeft': 0.36,
     }, (-2, 3, -4)),
     'laugh': ('LAUGH', {
-        'fu_jawOpen': 1.30, 'fu_mouthSmileLeft': 1.50, 'fu_mouthSmileRight': 1.50,
+        'fu_jawOpen': 1.30, 'fu_mouthSmileLeft': 1.15, 'fu_mouthSmileRight': 1.15,
         'fu_mouthUpperUpLeft': .46, 'fu_mouthUpperUpRight': .46,
-        'fu_mouthStretchLeft': .30, 'fu_mouthStretchRight': .30,
+        'fu_mouthStretchLeft': .18, 'fu_mouthStretchRight': .18,
         'fu_cheekSquintLeft': 0.30, 'fu_cheekSquintRight': 0.30, 'fu_eyeSquintLeft': 0.70,
         'fu_eyeSquintRight': 0.70, 'fu_eyeBlinkLeft': 0.06, 'fu_eyeBlinkRight': 0.06,
         'fu_browInnerUp': .30, 'fu_tongueOut': .22,
