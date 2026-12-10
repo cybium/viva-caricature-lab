@@ -21,7 +21,7 @@ def upper_band(shell, lip, material=0):
         for j in range(rows):
             v = j/(rows - 1)
             z = lip.z + .0035 + (v - .5)*.0130
-            shell.verts.append(Vector((x, lip.y + .0030 + arch + bulge, z)))
+            shell.verts.append(Vector((x, lip.y + .0105 + arch + bulge, z)))
     for i in range(cols - 1):
         for j in range(rows - 1):
             a = first + i*rows + j
