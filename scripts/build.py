@@ -17,7 +17,7 @@ from features import Surface, face_hair, glasses
 from hair import sculpted_hair
 from mesh import bake_subset, coords, material, set_coords, transformed, vertex_color
 from sculpt import (EAR, EYE, LIPS, MOUTH, NOSE, NOSE_BASE, SCALP_CENTER, face_warp, field,
-                    protect_glabella, smooth)
+                    protect_glabella, segment, smooth)
 from studio import camera, lighting, portrait_scene
 
 
@@ -56,6 +56,15 @@ def skin_color(body, mat, settings, eye, lip, nose, mouth):
     color += .010*forehead[:, None]
     stubble = smooth((lip.z - .012 - z)/.030)*smooth((.815 - y)/.040)*np.exp(-(x/.085)**4)
     color *= (1 - .085*stubble)[:, None]
+    # Creases read as soft ochre shadow even where the geometry is shallow.
+    for sign in (-1, 1):
+        fold, _ = segment(p, [sign*.023, nose.y + .005, nose.z - .003],
+                          [sign*.036, lip.y + .007, lip.z - .001], [.0045, .014, .0045])
+        color -= .020*fold[:, None]
+        marionette, _ = segment(p, [sign*.034, lip.y + .009, lip.z - .004],
+                                [sign*.047, lip.y + .024, lip.z - .035], [.005, .014, .005])
+        color -= .012*marionette[:, None]
+    color -= .014*field(p, [0, lip.y + .012, lip.z - .028], [.028, .016, .005])[:, None]
 
     # Vermilion, mouth line, nostrils and a soft corner shadow.
     lip_mask = np.exp(-((z - lip.z)/.0105)**2)*np.exp(-(x/.031)**4)
@@ -85,7 +94,7 @@ def eye_actions(obj, eye_world, mat):
     pupil = smooth((.0021 - rho)/.0007)
     iris = smooth((.0061 - rho)/.0006)
     limbal = smooth((.0069 - rho)/.0007)
-    sclera = np.array([.70, .665, .615])
+    sclera = np.array([.78, .745, .700])
     iris_colour = np.array([.085, .036, .014]) + bands[:, None]*[.090, .048, .022]
     tone = sclera*(1 - iris[:, None]) + iris[:, None]*(iris_colour*(.55 + .45*limbal[:, None]))
     tone = tone*(1 - .55*limbal[:, None]*(1 - iris[:, None])) - .45*pupil[:, None]

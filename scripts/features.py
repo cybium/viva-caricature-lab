@@ -77,36 +77,37 @@ class Surface:
 
 def hair_mass(shell, anchors, pigments, sampler, sections, sides, palette, seed=0):
     """One solid lofted clay mass whose round back is buried in the skin."""
+    base = len(shell.verts)
     for i, (x, center, half_height, depth, t) in enumerate(sections):
         location, ids, fractions = sampler(x, center)
         location = Vector(location)
-        first = len(shell.verts)
         for k in range(sides):
             theta = math.tau*k/sides
             dz = half_height*math.sin(theta)
             dy = -depth*(.5 + .5*math.cos(theta)) + .0014
             shell.verts.append(location + Vector((0, dy, dz)))
             anchors.append((ids, fractions))
-            grain = .5 + .5*math.sin(47*t + 9.1*math.sin(3.3*t) + 2.2*math.cos(k*1.7))
-            silver = palette['base'] + palette['silver']*grain*(.35 + .65*abs(2*t - 1))
+            grain = .5 + .5*math.sin(37*t + 7.6*math.sin(3.1*t) + 2.8*math.sin(math.tau*k/sides + .9))
+            silver = palette['base'] + palette['silver']*grain*(.30 + .70*abs(2*t - 1))
             pigments.append(silver)
     for i in range(len(sections) - 1):
-        a = i*sides
+        a = base + i*sides
         for k in range(sides):
             nxt = (k + 1) % sides
             shell.face((a + k, a + nxt, a + sides + nxt, a + sides + k))
     for ring, invert in ((0, True), (len(sections) - 1, False)):
-        center = sum(shell.verts[ring*sides:(ring + 1)*sides], Vector((0, 0, 0)))/sides
+        start = base + ring*sides
+        center = sum(shell.verts[start:start + sides], Vector((0, 0, 0)))/sides
         index = len(shell.verts)
         shell.verts.append(center - Vector((0, .002, 0)))
-        anchors.append(anchors[ring*sides])
-        pigments.append(pigments[ring*sides])
+        anchors.append(anchors[start])
+        pigments.append(pigments[start])
         for k in range(sides):
             nxt = (k + 1) % sides
             if invert:
-                shell.face((index, ring*sides + nxt, ring*sides + k))
+                shell.face((index, start + nxt, start + k))
             else:
-                shell.face((index, ring*sides + k, ring*sides + nxt))
+                shell.face((index, start + k, start + nxt))
 
 
 def painted_hair(shell, name, colors, palette, hair_name):
@@ -122,20 +123,20 @@ def painted_hair(shell, name, colors, palette, hair_name):
 
 def face_hair(surface, brow_proxy, rig, eye, lip, nose, mouth, settings):
     # ---- one continuous walrus moustache, wider than the mouth ----
-    half = abs(mouth.x)*1.15
-    top = nose.z - .0017
-    bottom = lip.z + .0032
+    half = abs(mouth.x)*1.08
+    top = nose.z - .0015
+    bottom = lip.z + .0008
     sections, anchors, colors = [], [], []
     count = 49
     for i in range(count):
         t = -1 + 2*i/(count - 1)
         s = abs(t)
-        taper = 1 - float(smooth((s - .58)/.40))
-        center = (top + bottom)/2 - .0045*s**1.9
+        taper = 1 - float(smooth((s - .60)/.40))
+        center = (top + bottom)/2 - .0050*s**1.9
         height = (top - bottom)/2*taper + .00035
-        depth = .0082*(.70 + .30*math.cos(math.pi*min(s, 1)))
+        depth = .0104*(.68 + .32*math.cos(math.pi*min(s, 1)))
         sections.append((t*half, center, height, depth, t))
-    palette = {'base': np.array([.0105, .0085, .0072]), 'silver': np.array([.100, .099, .097])}
+    palette = {'base': np.array([.0160, .0135, .0115]), 'silver': np.array([.052, .051, .050])}
     shell = Shells()
     anchors, colors = [], []
     hair_mass(shell, anchors, colors, surface.front, sections, 14, palette, seed=3)
@@ -147,7 +148,7 @@ def face_hair(surface, brow_proxy, rig, eye, lip, nose, mouth, settings):
 
     # ---- thick bushy brows sitting on the brow ridge ----
     shell, anchors, colors = Shells(), [], []
-    palette = {'base': np.array([.0135, .011, .009]), 'silver': np.array([.085, .084, .082])}
+    palette = {'base': np.array([.0180, .0155, .0135]), 'silver': np.array([.055, .053, .051])}
     for side in (-1, 1):
         sections = []
         count = 33
@@ -180,8 +181,8 @@ def glasses(surface, rig, eye, ear):
     shell = Shells()
     outline = [(-1, .70), (-.86, .96), (.84, .96), (1, .68), (.96, -.52),
                (.76, -.92), (-.72, -.94), (-.94, -.60)]
-    half_width, half_height = .0345, .0135
-    center_z = eye.z - .0010
+    half_width, half_height = .0290, .0175
+    center_z = eye.z - .0020
     inside_x = eye.x - half_width
     bridge_z = center_z + half_height*.72
     bridge_y = surface.front(0, bridge_z)[0].y - .0048
@@ -199,7 +200,7 @@ def glasses(surface, rig, eye, ear):
         # keep the whole frame in front of the cheek and the nose bridge
         shift = max(0, max(p.y - surface.front(p.x, p.z)[0].y + .0048 for p in ring))
         ring = [p - Vector((0, shift, 0)) for p in ring]
-        shell.tube(ring, [.00155]*len(ring), [.00135]*len(ring), sides=8, closed=True)
+        shell.tube(ring, [.00185]*len(ring), [.00155]*len(ring), sides=8, closed=True)
         hinge_start = Vector(ring_point(.97, .63, sign))
         hinge_start.y -= shift
         hinge_end = hinge_start + Vector((sign*.0050, .0050, .0004))

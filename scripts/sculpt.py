@@ -104,6 +104,8 @@ def face_warp(p, settings, eyes=False, oral=False):
         # ---- nose: wider alar base, rounded ball tip, normal projection ----
         bridge, _ = segment(p, [0, .759, 1.199], [0, .752, 1.150], [.013, .018, .002])
         q[:, 1] -= .0035*bridge
+        nasion = field(p, [0, .757, 1.198], [.011, .016, .014])
+        q[:, 1] += .0024*nasion
         q[:, 0] += side*.0010*bridge*smooth((1.198 - z)/.050)
         tip = field(p, [0, .7455, 1.140], [.0165, .021, .0135])
         q[:, 1] -= settings['nose_tip']*tip
@@ -163,14 +165,14 @@ def face_warp(p, settings, eyes=False, oral=False):
         philtrum = field(p, [0, .7575, 1.1335], [.0032, .012, .0095])
         q[:, 1] += .0008*philtrum
         chin = field(p, [0, .770, 1.064], [.034, .032, .028])
-        q[:, 1] -= .0070*chin
+        q[:, 1] -= .0082*chin
         q[:, 2] -= settings['chin_drop']*chin
-        chin_front = field(p, [0, .768, 1.046], [.022, .026, .018])
-        q[:, 1] -= .0055*chin_front
+        chin_front = field(p, [0, .768, 1.046], [.024, .028, .020])
+        q[:, 1] -= .0060*chin_front
         cleft = field(p, [0, .768, 1.050], [.004, .012, .010])
         q[:, 1] += .0007*cleft
         mentolabial, _ = segment(p, [-.020, .760, 1.087], [.020, .760, 1.087], [.0055, .016, .0030])
-        q[:, 1] += .0026*mentolabial
+        q[:, 1] += .0018*mentolabial
         submental = field(p, [0, .792, 1.048], [.052, .054, .026])
         q[:, 2] -= .0060*submental
         q[:, 1] -= .0012*submental
@@ -183,7 +185,7 @@ def face_warp(p, settings, eyes=False, oral=False):
         ear = field(mirror, EAR, [.030, .036, .046])*smooth((mirror[:, 0] - .057)/.012)
         ear_move = (mirror - EAR)*settings['ear_scale']
         radius_x, radius_y = mirror[:, 0] - .068, y - .850
-        turn = np.deg2rad(30)
+        turn = np.deg2rad(37)
         ear_move[:, 0] += (np.cos(turn) - 1)*radius_x + np.sin(turn)*radius_y
         ear_move[:, 1] += -np.sin(turn)*radius_x + (np.cos(turn) - 1)*radius_y
         ear_move[:, 0] = side*(ear_move[:, 0] + settings['ear_flare'])
@@ -206,10 +208,11 @@ def face_warp(p, settings, eyes=False, oral=False):
     q[:, 0] += x*settings.get('skull_widen', .09)*skull
     q[:, 2] += .008*skull
     if eyes:
-        # Keep the eyeballs spherical under the taller head; only their centres moved.
-        centre = HEAD_PIVOT + (EYE - HEAD_PIVOT)*np.array(settings['head_scale'])
-        radius = q - centre
-        radius /= np.array(settings['head_scale'])
+        # Keep each eyeball spherical under the taller head; only its centre moved.
+        sign = np.sign(p[:, 0])[:, None]
+        local_eye = EYE[None, :]*np.concatenate((sign, np.ones_like(sign), np.ones_like(sign)), axis=1)
+        centre = HEAD_PIVOT[None, :] + (local_eye - HEAD_PIVOT[None, :])*np.array(settings['head_scale'])
+        radius = (q - centre)/np.array(settings['head_scale'])
         q = centre + radius*np.array([1.02, 1.0, 1.02])
     if oral:
         q[:, 1] -= 0.002*field(p, [0, .781, 1.113], [.041, .042, .039])
