@@ -54,13 +54,13 @@ def face_warp(p, settings, eyes=False, oral=False):
         socket = field(mirror, EYE, [.032, .042, .030])
         q[:, 1] += settings['eye_socket_depth']*socket*(1 if eyes else 1)
         if eyes:
-            q[:, 1] -= .0030
+            q[:, 1] -= .0038
             q[:, 2] += .03*dz
             q[:, 0] *= 1.01
         else:
-            aperture = .80 + .32*smooth((dz + .003)/.010)
-            expand = np.tanh(dz/.0052)*settings['eye_opening']*aperture
-            expand *= np.exp(-(dx/.017)**4)
+            upper = np.tanh(np.maximum(dz, 0)/.0052)*settings['eye_opening']
+            lower = np.tanh(np.minimum(dz, 0)/.0052)*settings['eye_opening']*.78
+            expand = (upper + lower)*np.exp(-(dx/.017)**4)
             q[:, 2] += .185*dz*socket + expand*socket
             # Slight outward flare of the outer corner and a higher outer lid.
             corner = np.exp(-((mirror[:, 0] - (EYE[0] + .013))/.008)**2)
@@ -74,8 +74,10 @@ def face_warp(p, settings, eyes=False, oral=False):
             q[:, 1] += .0036*np.exp(-(crease/.0020)**2)*lid_fade
             q[:, 1] -= .0016*np.exp(-((crease + .0038)/.0030)**2)*lid_fade
             # Soft under-eye bag and its lower groove.
+            margin = np.exp(-((z - (EYE[2] + .0072))/.0026)**2)*lid_fade
+            q[:, 1] -= .0018*margin
             bag = z - (EYE[2] - .0095 - .0012*(1 - np.clip(lid_x**2, 0, 1)))
-            q[:, 1] -= .0032*np.exp(-(bag/.0042)**2)*lid_fade
+            q[:, 1] -= .0024*np.exp(-(bag/.0042)**2)*lid_fade
             q[:, 1] += .0020*np.exp(-((bag + .0060)/.0026)**2)*lid_fade
             q[:, 2] += .0012*np.exp(-((mirror[:, 0] - EYE[0])/.013)**2 - ((z - EYE[2] + .016)/.010)**2)
             # Crow's feet, three grooves fanning from the outer corner.
@@ -114,8 +116,8 @@ def face_warp(p, settings, eyes=False, oral=False):
         tip = field(p, [0, .7455, 1.139], [.0170, .0215, .0140])
         q[:, 1] -= settings['nose_tip']*tip
         q[:, 2] += .16*(z - 1.139)*tip
-        ball = field(p, [0, .7485, 1.1435], [.0130, .0165, .0095])
-        q[:, 1] -= .0028*ball
+        ball = field(p, [0, .7485, 1.1432], [.0145, .0180, .0105])
+        q[:, 1] -= .0038*ball
         q[:, 2] -= .0014*ball
         for sign in (-1, 1):
             ala = field(mirror, [.0185, .751, 1.132], [.0115, .018, .011])
@@ -229,7 +231,7 @@ def face_warp(p, settings, eyes=False, oral=False):
         local_eye = EYE[None, :]*np.concatenate((sign, np.ones_like(sign), np.ones_like(sign)), axis=1)
         centre = HEAD_PIVOT[None, :] + (local_eye - HEAD_PIVOT[None, :])*np.array(settings['head_scale'])
         radius = (q - centre)/np.array(settings['head_scale'])
-        q = centre + radius*np.array([1.10, 1.06, 1.10])
+        q = centre + radius*np.array([1.14, 1.08, 1.14])
     if oral:
         q[:, 1] -= 0.002*field(p, [0, .781, 1.113], [.041, .042, .039])
     return q

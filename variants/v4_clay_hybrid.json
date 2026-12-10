@@ -2,13 +2,13 @@
   "name": "V4 clay hybrid",
   "sculpt": {
     "head_scale": [
-      1.26,
+      1.27,
       1.16,
-      1.28
+      1.31
     ],
     "skull_widen": 0.05,
-    "eye_socket_depth": 0.0012,
-    "eye_opening": 0.012,
+    "eye_socket_depth": 0.001,
+    "eye_opening": 0.0135,
     "brow_ridge": 0.0115,
     "ear_scale": [
       0.5,
@@ -16,13 +16,13 @@
       0.48
     ],
     "ear_flare": 0.024,
-    "cheek_volume": 0.011,
-    "jowl_volume": 0.014,
+    "cheek_volume": 0.01,
+    "jowl_volume": 0.013,
     "jaw_width": 0.17,
     "neck_lift": 0.028,
     "forehead_lines": 0.005,
-    "nose_tip": 0.0062,
-    "ala_width": 0.0068,
+    "nose_tip": 0.0088,
+    "ala_width": 0.009,
     "lip_fullness": 0.0055,
     "nasolabial": 0.0062,
     "chin_drop": 0.004,

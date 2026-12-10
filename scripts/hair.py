@@ -43,9 +43,9 @@ def wave_phase(az, polar):
 def thickness(az, polar, limit, settings):
     t = np.clip(polar/np.maximum(limit, 1e-6), 0, 1)
     crown = 1 - smooth((t - .20)/.80)
-    sides = np.exp(-((np.abs(az) - 1.56)/.50)**2)*np.sin(polar)**2
+    sides = np.exp(-((np.abs(az) - 1.50)/.52)**2)*np.sin(polar)**2
     back = np.exp(-((np.abs(az) - 2.80)/.52)**2)*np.sin(polar)**2
-    base = .0024 + .0150*crown + .0045*sides + .0022*back
+    base = .0024 + .0150*crown + .0105*sides + .0022*back
     phase = wave_phase(az, polar)
     crest = (.5 + .5*np.cos(2*np.pi*phase))
     relief = .0165*settings['lift']*crest**1.2
@@ -57,6 +57,7 @@ def thickness(az, polar, limit, settings):
     lobes += .0170*np.exp(-((polar - .72*limit)/.34)**2)*np.exp(-((az + .28)/.34)**2)
     lobes += .0110*np.exp(-((polar - .78*limit)/.32)**2)*np.exp(-((az - .22)/.30)**2)
     lobes += .0090*np.exp(-((polar - .55*limit)/.40)**2)*np.exp(-((az + 1.25)/.42)**2)
+    lobes += .0130*np.exp(-((polar - .62*limit)/.36)**2)*np.exp(-((np.abs(az) - 1.52)/.30)**2)
     rim = smooth((limit - polar)/.16 + .16)
     return np.maximum(base + (relief - .0035*valley - part + lobes)*rim - .0008, .0014)
 
@@ -118,13 +119,12 @@ def sculpted_hair(surface, rig, center, settings):
     direction = position/np.maximum(np.linalg.norm(position, axis=1, keepdims=True), 1e-7)
     az_map = np.arctan2(direction[:, 0], -direction[:, 1])
     polar_map = np.arccos(np.clip(direction[:, 2], -1, 1))
-    u = (az_map + math.pi)/(2*math.pi)
+    u = np.mod(wave_phase(az_map, polar_map), 1.0)
     v = polar_map/math.pi
     for polygon in obj.data.polygons:
         ids = list(polygon.vertices)
-        seam = max(u[ids]) - min(u[ids]) > .5
         for loop, i in zip(polygon.loop_indices, ids):
-            uv.uv[loop].vector = (u[i] + int(seam and u[i] < .5), v[i])
+            uv.uv[loop].vector = (u[i], v[i])
     strand_normal(mat, 'Hair strands', 'Hair • carved strand normals', 512, freq=46, drift=1.5, strength=.72)
     for polygon in obj.data.polygons:
         polygon.use_smooth = True
@@ -140,7 +140,7 @@ def sculpted_hair(surface, rig, center, settings):
     silver = settings['silver']*(.62*blotch**1.10 + .62*temples + .46*streak*(.38 + .62*blotch))
     silver = np.clip(silver, 0, 1.08)
     valleys = np.exp(-(crest/0.13)**2)
-    pigments = np.array([.030, .0245, .020]) + silver[:, None]*np.array([.215, .217, .222])
+    pigments = np.array([.026, .021, .0175]) + silver[:, None]*np.array([.180, .182, .188])
     pigments *= (1 - .58*valleys)[:, None]
     roots = smooth((np.clip(polar_v/np.maximum(1e-6, np.interp(np.abs(az_v), np.array(HAIRLINE)[:, 0], np.deg2rad(np.array(HAIRLINE)[:, 1]))), 0, 1) - .55)/.45)
     pigments *= (1 - .22*roots)[:, None]

@@ -135,7 +135,7 @@ def face_hair(surface, brow_proxy, rig, eye, lip, nose, mouth, settings):
     # ---- one continuous walrus moustache, wider than the mouth ----
     half = abs(mouth.x)*1.16
     top = nose.z - .0015
-    bottom = lip.z - .0035
+    bottom = lip.z - .0015
     sections, anchors, colors = [], [], []
     count = 49
     for i in range(count):
@@ -146,7 +146,7 @@ def face_hair(surface, brow_proxy, rig, eye, lip, nose, mouth, settings):
         height = (top - bottom)/2*taper + .00035
         depth = .0160*(.64 + .36*math.cos(math.pi*min(s, 1)))
         sections.append((t*half, center, height, depth, t))
-    palette = {'base': np.array([.040, .034, .028]), 'silver': np.array([.115, .113, .110])}
+    palette = {'base': np.array([.030, .025, .021]), 'silver': np.array([.085, .083, .081])}
     shell = Shells()
     anchors, colors = [], []
     hair_mass(shell, anchors, colors, surface.front, sections, 16, palette, seed=3, push=.0018)
@@ -158,7 +158,7 @@ def face_hair(surface, brow_proxy, rig, eye, lip, nose, mouth, settings):
 
     # ---- thick bushy brows sitting on the brow ridge ----
     shell, anchors, colors = Shells(), [], []
-    palette = {'base': np.array([.036, .031, .026]), 'silver': np.array([.105, .103, .100])}
+    palette = {'base': np.array([.024, .020, .017]), 'silver': np.array([.070, .068, .066])}
     for side in (-1, 1):
         sections = []
         count = 33
