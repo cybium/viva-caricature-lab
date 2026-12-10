@@ -134,8 +134,8 @@ def painted_hair(shell, name, colors, palette, hair_name):
 def face_hair(surface, brow_proxy, rig, eye, lip, nose, mouth, settings):
     # ---- one continuous walrus moustache, wider than the mouth ----
     half = abs(mouth.x)*1.16
-    top = nose.z - .0015
-    bottom = lip.z - .0015
+    top = nose.z - .0010
+    bottom = lip.z - .0025
     sections, anchors, colors = [], [], []
     count = 49
     for i in range(count):
@@ -144,9 +144,9 @@ def face_hair(surface, brow_proxy, rig, eye, lip, nose, mouth, settings):
         taper = 1 - float(smooth((s - .60)/.40))
         center = (top + bottom)/2 - .0055*s**1.9
         height = (top - bottom)/2*taper + .00035
-        depth = .0160*(.64 + .36*math.cos(math.pi*min(s, 1)))
+        depth = .0180*(.64 + .36*math.cos(math.pi*min(s, 1)))
         sections.append((t*half, center, height, depth, t))
-    palette = {'base': np.array([.024, .0195, .016]), 'silver': np.array([.075, .073, .070])}
+    palette = {'base': np.array([.020, .0165, .0135]), 'silver': np.array([.062, .060, .058])}
     shell = Shells()
     anchors, colors = [], []
     hair_mass(shell, anchors, colors, surface.front, sections, 16, palette, seed=3, push=.0018)

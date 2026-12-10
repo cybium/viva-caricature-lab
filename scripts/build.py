@@ -78,7 +78,10 @@ def skin_color(body, mat, settings, eye, lip, nose, mouth, creases):
     under = np.exp(-((z - (eye.z - .017))/.006)**2)*np.exp(-((mirror[:, 0] - eye.x)/.020)**4)
     color -= .012*under[:, None]
     eye_socket = np.exp(-((z - eye.z)/.016)**2)*np.exp(-((mirror[:, 0] - eye.x)/.024)**4)
-    color -= .008*eye_socket[:, None]
+    color -= .012*eye_socket[:, None]
+    for sign in (-1, 1):
+        crow = np.exp(-((mirror[:, 0] - (eye.x + .017))/.008)**2)*np.exp(-((z - (eye.z - .002))/.010)**2)
+        color -= .008*crow[:, None]
 
     # Vermilion, mouth line, nostrils and a soft corner shadow.
     lip_mask = np.exp(-((z - lip.z)/.0105)**2)*np.exp(-(x/.031)**4)
@@ -101,13 +104,13 @@ def eye_actions(obj, eye_world, iris, sclera):
     local = coords(obj.data.vertices)
     world = transformed(local, obj.matrix_world)
     eyeside = np.sign(world[:, 0])
-    rho = np.sqrt((np.abs(world[:, 0]) - (eye_world.x + .0025))**2 + (world[:, 2] - (eye_world.z + .0040))**2)
-    theta = np.arctan2(world[:, 2] - (eye_world.z + .0040), np.abs(world[:, 0]) - (eye_world.x + .0025))
+    rho = np.sqrt((np.abs(world[:, 0]) - (eye_world.x + .0025))**2 + (world[:, 2] - (eye_world.z + .0012))**2)
+    theta = np.arctan2(world[:, 2] - (eye_world.z + .0012), np.abs(world[:, 0]) - (eye_world.x + .0025))
     bands = (.12*np.sin(theta*19 + rho*620) + .11*np.sin(theta*11 - rho*760)
              + .052*np.sin(theta*33 + rho*1100))
-    pupil = smooth((.0023 - rho)/.0006)
-    iris_mask = smooth((.0066 - rho)/.0005)
-    limbal = smooth((.0076 - rho)/.0006)
+    pupil = smooth((.0025 - rho)/.0006)
+    iris_mask = smooth((.0072 - rho)/.0005)
+    limbal = smooth((.0082 - rho)/.0006)
     sclera_colour = np.array([.90, .93, .97])
     iris_colour = np.array([.070, .028, .011]) + bands[:, None]*[.085, .042, .020]
     tone = sclera_colour*(1 - iris_mask[:, None]) + iris_mask[:, None]*(iris_colour*(.52 + .48*limbal[:, None]))
