@@ -75,12 +75,12 @@ class Surface:
             key.value = 0.0
 
 
-def hair_mass(shell, anchors, pigments, sampler, sections, sides, palette, seed=0):
+def hair_mass(shell, anchors, pigments, sampler, sections, sides, palette, seed=0, push=0.0):
     """One solid lofted clay mass whose round back is buried in the skin."""
     base = len(shell.verts)
     for i, (x, center, half_height, depth, t) in enumerate(sections):
         location, ids, fractions = sampler(x, center)
-        location = Vector(location)
+        location = Vector(location) - Vector((0, push, 0))
         for k in range(sides):
             theta = math.tau*k/sides
             dz = half_height*math.sin(theta)
@@ -123,9 +123,9 @@ def painted_hair(shell, name, colors, palette, hair_name):
 
 def face_hair(surface, brow_proxy, rig, eye, lip, nose, mouth, settings):
     # ---- one continuous walrus moustache, wider than the mouth ----
-    half = abs(mouth.x)*1.10
-    top = nose.z - .0025
-    bottom = lip.z - .0020
+    half = abs(mouth.x)*1.16
+    top = nose.z - .0015
+    bottom = lip.z - .0055
     sections, anchors, colors = [], [], []
     count = 49
     for i in range(count):
@@ -134,12 +134,12 @@ def face_hair(surface, brow_proxy, rig, eye, lip, nose, mouth, settings):
         taper = 1 - float(smooth((s - .60)/.40))
         center = (top + bottom)/2 - .0055*s**1.9
         height = (top - bottom)/2*taper + .00035
-        depth = .0138*(.66 + .34*math.cos(math.pi*min(s, 1)))
+        depth = .0190*(.64 + .36*math.cos(math.pi*min(s, 1)))
         sections.append((t*half, center, height, depth, t))
     palette = {'base': np.array([.0160, .0135, .0115]), 'silver': np.array([.052, .051, .050])}
     shell = Shells()
     anchors, colors = [], []
-    hair_mass(shell, anchors, colors, surface.front, sections, 14, palette, seed=3)
+    hair_mass(shell, anchors, colors, surface.front, sections, 16, palette, seed=3, push=.0018)
     m = painted_hair(shell, 'Moustache', colors, palette, 'Moustache')
     surface.anchor_keys(m, anchors,
                         lambda n: n.startswith(('fu_mouth', 'fu_noseSneer', 'fu_cheek', 'fu_jaw', 'viseme_')))
@@ -158,15 +158,15 @@ def face_hair(surface, brow_proxy, rig, eye, lip, nose, mouth, settings):
             arch = math.sin(math.pi*min(1, t*1.03))**0.62
             tail = float(smooth((t - .72)/.28))
             center = eye.z + .0078 + .0125*arch - .0028*tail + .0004*math.sin(43*t)
-            height = .0098*(.66 + .34*math.sin(math.pi*t)**.45)*(1 - .40*tail) + .0004
-            depth = .0068*(.70 + .30*math.sin(math.pi*t)**.4)
+            height = .0112*(.66 + .34*math.sin(math.pi*t)**.45)*(1 - .40*tail) + .0004
+            depth = .0100*(.70 + .30*math.sin(math.pi*t)**.4)
             sections.append((x, center, height, depth, t))
 
         def brow_sampler(x, z, target=brow_proxy):
             location, ids, fractions = surface.front(x, z)
             _, ids, fractions = target.nearest(location + Vector((0, 0, -.011)))
             return location, ids, fractions
-        hair_mass(shell, anchors, colors, brow_sampler, sections, 14, palette, seed=5 + side)
+        hair_mass(shell, anchors, colors, brow_sampler, sections, 16, palette, seed=5 + side, push=.0012)
     b = painted_hair(shell, 'Eyebrows', colors, palette, 'Eyebrows')
     brow_proxy.anchor_keys(b, anchors,
                            lambda n: n.startswith(('fu_brow', 'fu_eyeWide', 'fu_eyeSquint')),

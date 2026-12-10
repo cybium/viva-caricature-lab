@@ -53,6 +53,9 @@ def thickness(az, polar, limit, settings):
     lobes = .0120*np.exp(-((polar - .30*limit)/.42)**2)*np.exp(-((az + .30)/.50)**2)
     lobes += .0075*np.exp(-((polar - .55*limit)/.50)**2)*np.exp(-((az - 1.10)/.55)**2)
     lobes += .0055*np.exp(-((polar - .60*limit)/.48)**2)*np.exp(-((az - 2.55)/.55)**2)
+    lobes += .0170*np.exp(-((polar - .72*limit)/.34)**2)*np.exp(-((az + .28)/.34)**2)
+    lobes += .0110*np.exp(-((polar - .78*limit)/.32)**2)*np.exp(-((az - .22)/.30)**2)
+    lobes += .0090*np.exp(-((polar - .55*limit)/.40)**2)*np.exp(-((az + 1.25)/.42)**2)
     rim = smooth((limit - polar)/.16 + .16)
     return np.maximum(base + (relief - .0035*valley - part + lobes)*rim - .0008, .0014)
 

@@ -176,7 +176,8 @@ def build(settings):
 
     sclera = material('Eyes • warm ivory sclera', [.70, .665, .615], .30)[0]
     iris = material('Eyes • deep brown iris and black pupil', [.085, .036, .014], .42)[0]
-    iris.node_tree.nodes.get('Principled BSDF').inputs['Specular IOR Level'].default_value = .10
+    iris.node_tree.nodes.get('Principled BSDF').inputs['Specular IOR Level'].default_value = .02
+    sclera.node_tree.nodes.get('Principled BSDF').inputs['Specular IOR Level'].default_value = .22
     eyes = bake_subset(bpy.data.objects['Professor_Eyes'], eyeball,
                        lambda face, base: face.material_index != 2, lambda _: False, [sclera, iris])
     eye_actions(eyes, eye, iris, sclera)

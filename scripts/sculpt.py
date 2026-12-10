@@ -88,6 +88,8 @@ def face_warp(p, settings, eyes=False, oral=False):
         # ---- brow ridge, glabella and forehead ----
         ridge = field(mirror, [.031, .765, 1.197], [.040, .030, .015])
         q[:, 1] -= settings['brow_ridge']*ridge
+        orbit = field(mirror, [.043, .775, 1.170], [.030, .028, .013])
+        q[:, 1] -= .0026*orbit
         glabella = field(p, [0, .767, 1.192], [.017, .024, .016])
         q[:, 1] -= .0035*glabella
         for sign in (-1, 1):
@@ -144,6 +146,9 @@ def face_warp(p, settings, eyes=False, oral=False):
         q[:, 1] -= settings['jowl_volume']*jowl*.42
         q[:, 0] += side*(settings['jowl_volume']*jowl + .0045*jowl)*spread
         q[:, 2] -= .0065*jowl
+        jowl_ridge = field(mirror, [.070, .800, 1.092], [.020, .034, .022])
+        q[:, 0] += side*.0035*jowl_ridge
+        q[:, 2] -= .0020*jowl_ridge
         # Nasolabial fold, then the marionette line into the jowl.
         fold, travel = segment(p, [.0225, .761, 1.137], [.0300, .763, 1.112], [.0040, .014, .0034])
         q[:, 1] += settings['nasolabial']*fold
@@ -183,6 +188,8 @@ def face_warp(p, settings, eyes=False, oral=False):
         q[:, 1] -= .0012*submental
         roll, _ = segment(p, [-.035, .775, 1.064], [.035, .775, 1.064], [.006, .020, .0035])
         q[:, 1] += .0028*roll
+        chin_roll, _ = segment(p, [-.040, .780, 1.036], [.040, .780, 1.036], [.007, .022, .0040])
+        q[:, 1] += .0032*chin_roll
         for sign in (-1, 1):
             jowl_line, _ = segment(p, [sign*.036, .783, 1.038], [sign*.048, .794, 1.078],
                                    [.0030, .014, .0030])
