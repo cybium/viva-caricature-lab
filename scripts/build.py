@@ -60,11 +60,16 @@ def skin_color(body, mat, settings, eye, lip, nose, mouth, creases):
     for sign in (-1, 1):
         fold, _ = segment(p, [sign*.023, nose.y + .005, nose.z - .003],
                           [sign*.036, lip.y + .007, lip.z - .001], [.0045, .014, .0045])
-        color -= .016*fold[:, None]
+        color -= .022*fold[:, None]
         marionette, _ = segment(p, [sign*.034, lip.y + .009, lip.z - .004],
                                 [sign*.047, lip.y + .024, lip.z - .035], [.005, .014, .005])
-        color -= .012*marionette[:, None]
-    color -= .014*field(p, [0, lip.y + .012, lip.z - .028], [.028, .016, .005])[:, None]
+        color -= .016*marionette[:, None]
+    color -= .012*field(p, [0, lip.y + .012, lip.z - .017], [.030, .016, .0045])[:, None]
+    bridge = np.exp(-(x/.010)**4)*np.exp(-((z - (nose.z + .048))/.043)**2)*np.exp(-((y - (nose.y + .012))/.020)**2)
+    color += .014*bridge[:, None]
+    for sign in (-1, 1):
+        side = np.exp(-((mirror[:, 0] - .0165)/.0075)**2)*np.exp(-((z - (nose.z + .030))/.030)**2)
+        color -= .010*side[:, None]
     for level in creases:
         arc = np.exp(-((z - level)/.0024)**2)*np.exp(-(x/.054)**4)
         color -= .020*arc[:, None]

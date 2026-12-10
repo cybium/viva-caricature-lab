@@ -28,14 +28,15 @@ def edge_angle(azimuth):
     angle = np.abs(azimuth)
     table = np.array(HAIRLINE)
     base = np.interp(angle, table[:, 0], table[:, 1])
-    base += 1.8*np.sin(5*azimuth + .7)*np.exp(-(angle/1.30)**4)
+    base += (2.4*np.sin(3.3*azimuth + .4) + 1.4*np.sin(7.1*azimuth - 1.2))*np.exp(-(angle/1.35)**4)
     part = 3.0*np.exp(-((azimuth + .58)/.24)**2)
     return np.deg2rad(base + part)
 
 
 def wave_phase(az, polar):
-    """Seven integer locks around the head, tilted back over the crown."""
-    return 7.0*az/(2*math.pi) + .42*polar + .16*np.sin(3*az + 1.0) + .08*np.sin(5*az - .4)
+    """Six integer locks around the head, tilted and wobbled by hand."""
+    return (6.0*az/(2*math.pi) + .46*polar + .34*np.sin(3*az + 1.0)
+            + .19*np.sin(5*az - .4) + .12*np.sin(2*az + 4.1*polar))
 
 
 def thickness(az, polar, limit, settings):
@@ -43,16 +44,17 @@ def thickness(az, polar, limit, settings):
     crown = 1 - smooth((t - .20)/.80)
     sides = np.exp(-((np.abs(az) - 1.56)/.50)**2)*np.sin(polar)**2
     back = np.exp(-((np.abs(az) - 2.80)/.52)**2)*np.sin(polar)**2
-    base = .0040 + .0145*crown + .0045*sides + .0022*back
+    base = .0024 + .0150*crown + .0045*sides + .0022*back
     phase = wave_phase(az, polar)
     crest = (.5 + .5*np.cos(2*np.pi*phase))
-    relief = .0135*settings['lift']*crest**1.35
-    part = .0055*np.exp(-((az + .63)/.095)**2)*np.exp(-((polar - .42*limit)/.55)**2)
-    lobes = .0105*np.exp(-((polar - .30*limit)/.44)**2)*np.exp(-((az + .30)/.52)**2)
-    lobes += .0060*np.exp(-((polar - .55*limit)/.52)**2)*np.exp(-((az - 1.10)/.55)**2)
-    lobes += .0045*np.exp(-((polar - .60*limit)/.50)**2)*np.exp(-((az - 2.55)/.55)**2)
-    rim = smooth((limit - polar)/.18 + .20)
-    return np.maximum(base + (relief - part + lobes)*rim - .0008, .0016)
+    relief = .0165*settings['lift']*crest**1.2
+    valley = np.exp(-(crest/.16)**2)
+    part = .0060*np.exp(-((az + .63)/.105)**2)*np.exp(-((polar - .42*limit)/.55)**2)
+    lobes = .0120*np.exp(-((polar - .30*limit)/.42)**2)*np.exp(-((az + .30)/.50)**2)
+    lobes += .0075*np.exp(-((polar - .55*limit)/.50)**2)*np.exp(-((az - 1.10)/.55)**2)
+    lobes += .0055*np.exp(-((polar - .60*limit)/.48)**2)*np.exp(-((az - 2.55)/.55)**2)
+    rim = smooth((limit - polar)/.16 + .16)
+    return np.maximum(base + (relief - .0035*valley - part + lobes)*rim - .0008, .0014)
 
 
 def filtered_scalp(surface, center, az, polar):
@@ -121,8 +123,8 @@ def sculpted_hair(surface, rig, center, settings):
     silver = settings['silver']*(.62*blotch**1.10 + .62*temples + .46*streak*(.38 + .62*blotch))
     silver = np.clip(silver, 0, 1.08)
     valleys = np.exp(-(crest/0.13)**2)
-    pigments = np.array([.036, .030, .024]) + silver[:, None]*np.array([.195, .197, .202])
-    pigments *= (1 - .28*valleys)[:, None]
+    pigments = np.array([.0335, .0275, .0225]) + silver[:, None]*np.array([.205, .207, .212])
+    pigments *= (1 - .55*valleys)[:, None]
     vertex_color(obj, mat, pigments)
     weight(obj, rig, 'head')
     obj['sculpted_surface'] = 'One solid scalp cap with swept carved waves'

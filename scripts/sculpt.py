@@ -70,8 +70,8 @@ def face_warp(p, settings, eyes=False, oral=False):
             # Crease above the lid with a fuller fold over it.
             lid_x = (mirror[:, 0] - EYE[0])/.021
             lid_fade = np.exp(-lid_x**4 - ((y - .774)/.028)**2)
-            crease = z - (EYE[2] + .0092 + .0018*(1 - np.clip(lid_x**2, 0, 1)))
-            q[:, 1] += .0030*np.exp(-(crease/.0022)**2)*lid_fade
+            crease = z - (EYE[2] + .0095 + .0018*(1 - np.clip(lid_x**2, 0, 1)))
+            q[:, 1] += .0036*np.exp(-(crease/.0020)**2)*lid_fade
             q[:, 1] -= .0016*np.exp(-((crease + .0038)/.0030)**2)*lid_fade
             # Soft under-eye bag and its lower groove.
             bag = z - (EYE[2] - .0095 - .0012*(1 - np.clip(lid_x**2, 0, 1)))
@@ -82,7 +82,7 @@ def face_warp(p, settings, eyes=False, oral=False):
             for angle, length in ((.10, .010), (.38, .009), (.66, .007)):
                 end = [EYE[0] + .012 + np.cos(angle)*length, .775, EYE[2] + np.sin(angle)*length]
                 groove, _ = segment(p, [EYE[0] + .012, .775, EYE[2] + .001], end, [.0016, .006, .0016])
-                q[:, 1] += .0009*groove
+                q[:, 1] += .0014*groove
 
     if not eyes and not oral:
         # ---- brow ridge, glabella and forehead ----
@@ -105,6 +105,8 @@ def face_warp(p, settings, eyes=False, oral=False):
         bridge, _ = segment(p, [0, .759, 1.199], [0, .752, 1.150], [.0095, .015, .002])
         q[:, 1] -= .0044*bridge
         nasion = field(p, [0, .757, 1.198], [.011, .016, .014])
+        nose_side = field(mirror, [.0165, .757, 1.158], [.0075, .017, .030])
+        q[:, 1] += .0018*nose_side
         q[:, 1] += .0028*nasion
         q[:, 0] += side*.0012*bridge*smooth((1.198 - z)/.050)
         tip = field(p, [0, .7455, 1.139], [.0170, .0215, .0140])
@@ -131,6 +133,9 @@ def face_warp(p, settings, eyes=False, oral=False):
         cheek_high = field(mirror, [.052, .782, 1.158], [.032, .040, .024])
         q[:, 1] -= .0060*cheek_high
         q[:, 0] += side*.0022*cheek_high
+        hollow = field(mirror, [.058, .792, 1.160], [.026, .030, .017])
+        q[:, 1] += .0026*hollow
+        q[:, 0] -= side*.0016*hollow
         cheek = field(mirror, [.055, .790, 1.126], [.036, .045, .030])
         q[:, 1] -= settings['cheek_volume']*cheek
         spread = smooth((mirror[:, 0] - .038)/.022)
@@ -143,8 +148,8 @@ def face_warp(p, settings, eyes=False, oral=False):
         fold, travel = segment(p, [.0225, .761, 1.137], [.0300, .763, 1.112], [.0040, .014, .0034])
         q[:, 1] += settings['nasolabial']*fold
         q[:, 1] -= .0012*field(mirror, [.042, .770, 1.122], [.010, .018, .016])
-        marionette, _ = segment(p, [.0300, .766, 1.108], [.0430, .783, 1.080], [.0042, .014, .0040])
-        q[:, 1] += .0025*marionette
+        marionette, _ = segment(p, [.0300, .766, 1.110], [.0450, .786, 1.074], [.0040, .014, .0040])
+        q[:, 1] += .0030*marionette
         q[:, 1] -= .0010*field(mirror, [.048, .792, 1.096], [.012, .020, .014])
 
         # ---- mouth, philtrum, chin and double chin ----
@@ -170,9 +175,9 @@ def face_warp(p, settings, eyes=False, oral=False):
         chin_front = field(p, [0, .768, 1.046], [.024, .028, .020])
         q[:, 1] -= .0060*chin_front
         cleft = field(p, [0, .768, 1.050], [.004, .012, .010])
-        q[:, 1] += .0007*cleft
-        mentolabial, _ = segment(p, [-.020, .760, 1.087], [.020, .760, 1.087], [.0055, .016, .0030])
-        q[:, 1] += .0018*mentolabial
+        q[:, 1] += .0013*cleft
+        mentolabial, _ = segment(p, [-.019, .759, 1.096], [.019, .759, 1.096], [.0060, .016, .0028])
+        q[:, 1] += .0014*mentolabial
         submental = field(p, [0, .792, 1.048], [.052, .054, .026])
         q[:, 2] -= .0060*submental
         q[:, 1] -= .0012*submental
