@@ -28,10 +28,10 @@ def portrait_scene():
     world.use_nodes = True
     nodes = world.node_tree.nodes
     ambient = nodes.get('Background')
-    ambient.inputs['Color'].default_value = (0.43, 0.42, 0.40, 1)
-    ambient.inputs['Strength'].default_value = 0.09
+    ambient.inputs['Color'].default_value = (0.50, 0.43, 0.33, 1)
+    ambient.inputs['Strength'].default_value = 0.10
     background = nodes.new('ShaderNodeBackground')
-    background.inputs['Color'].default_value = (0.20, 0.20, 0.195, 1)
+    background.inputs['Color'].default_value = (0.17, 0.155, 0.14, 1)
     ray = nodes.new('ShaderNodeLightPath')
     mix = nodes.new('ShaderNodeMixShader')
     links = world.node_tree.links
@@ -45,9 +45,9 @@ def portrait_scene():
 
 def lighting(scene, target, scale):
     for name, offset, power, size, color in (
-        ('Warm key', (-2.0, -3.6, 2.7), 3000, 1.8, (1.0, 0.78, 0.54)),
-        ('Cool fill', (3.3, -2.2, 0.7), 90, 3.0, (0.80, 0.86, 1.0)),
-        ('Hair edge', (1.2, 2.6, 2.7), 900, 2.3, (1.0, 0.84, 0.66)),
+        ('Warm key', (-2.0, -3.6, 2.7), 2700, 1.8, (1.0, 0.72, 0.42)),
+        ('Warm fill', (3.3, -2.2, 0.7), 120, 3.0, (1.0, 0.90, 0.80)),
+        ('Hair edge', (1.2, 2.6, 2.7), 800, 2.3, (1.0, 0.82, 0.60)),
     ):
         data = bpy.data.lights.new(name, 'AREA')
         data.energy = power * scale ** 2
