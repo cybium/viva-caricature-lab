@@ -28,7 +28,7 @@ def new_teeth(source, rig, lip, nose_tip, mouth, material):
                 width = spacing*1.03*(1.10 - .04*tooth)
                 height = (.0126 - .0006*tooth) if not lower else (.0084 - .0005*tooth)
                 depth = .0044 if not lower else .0040
-                z = lip.z + (.0010 if not lower else -.0160)
+                z = lip.z + (-.0025 if not lower else -.0160)
                 y = lip.y + (.0035 if not lower else .0140) + .020*(x/.036)**1.8
                 center = Vector((side*x*(.96 if lower else 1), y, z))
                 first = len(shell.verts)
