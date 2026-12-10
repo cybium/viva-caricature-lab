@@ -85,7 +85,7 @@ def hair_mass(shell, anchors, pigments, sampler, sections, sides, palette, seed=
         for k in range(sides):
             theta = math.tau*k/sides
             dz = half_height*math.sin(theta)
-            dy = -depth*(.5 + .5*math.cos(theta)) + .0014
+            dy = -depth*((.5 + .5*math.cos(theta))**.60) + .0014
             shell.verts.append(location + Vector((0, dy, dz)))
             shell.tube_uv[len(shell.verts) - 1] = ((k + .5)/sides, (t + 1)/2)
             anchors.append((ids, fractions))
@@ -146,7 +146,7 @@ def face_hair(surface, brow_proxy, rig, eye, lip, nose, mouth, settings):
         height = (top - bottom)/2*taper + .00035
         depth = .0160*(.64 + .36*math.cos(math.pi*min(s, 1)))
         sections.append((t*half, center, height, depth, t))
-    palette = {'base': np.array([.019, .0155, .0125]), 'silver': np.array([.058, .056, .054])}
+    palette = {'base': np.array([.024, .0195, .016]), 'silver': np.array([.075, .073, .070])}
     shell = Shells()
     anchors, colors = [], []
     hair_mass(shell, anchors, colors, surface.front, sections, 16, palette, seed=3, push=.0018)

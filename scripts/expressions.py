@@ -20,8 +20,8 @@ EXPRESSIONS = {
         'fu_jawOpen': 1.30, 'fu_mouthSmileLeft': 1.50, 'fu_mouthSmileRight': 1.50,
         'fu_mouthUpperUpLeft': .46, 'fu_mouthUpperUpRight': .46,
         'fu_mouthStretchLeft': .30, 'fu_mouthStretchRight': .30,
-        'fu_cheekSquintLeft': 1.20, 'fu_cheekSquintRight': 1.20, 'fu_eyeSquintLeft': 0.82,
-        'fu_eyeSquintRight': 0.82, 'fu_eyeBlinkLeft': 0.15, 'fu_eyeBlinkRight': 0.15,
+        'fu_cheekSquintLeft': 1.20, 'fu_cheekSquintRight': 1.20, 'fu_eyeSquintLeft': 0.70,
+        'fu_eyeSquintRight': 0.70, 'fu_eyeBlinkLeft': 0.06, 'fu_eyeBlinkRight': 0.06,
         'fu_browInnerUp': .30, 'fu_tongueOut': .22,
     }, (-11, 4, 8)),
     'shocked': ('SHOCKED', {

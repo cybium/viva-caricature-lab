@@ -56,6 +56,7 @@ def face_warp(p, settings, eyes=False, oral=False):
         if eyes:
             q[:, 1] -= .0038
             q[:, 2] += .03*dz
+            q[:, 0] += side*.0025
             q[:, 0] *= 1.01
         else:
             upper = np.tanh(np.maximum(dz, 0)/.0052)*settings['eye_opening']
