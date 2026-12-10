@@ -74,7 +74,7 @@ def skin_color(body, mat, settings, eye, lip, nose, mouth, creases):
         arc = np.exp(-((z - level)/.0024)**2)*np.exp(-(x/.054)**4)
         color -= .020*arc[:, None]
     lash = np.exp(-((z - (eye.z + .0065))/.0016)**2)*np.exp(-((mirror[:, 0] - eye.x)/.020)**4)
-    color -= .65*lash[:, None]*base
+    color -= .40*lash[:, None]*base
     under = np.exp(-((z - (eye.z - .017))/.006)**2)*np.exp(-((mirror[:, 0] - eye.x)/.020)**4)
     color -= .012*under[:, None]
     eye_socket = np.exp(-((z - eye.z)/.016)**2)*np.exp(-((mirror[:, 0] - eye.x)/.024)**4)
@@ -113,7 +113,7 @@ def add_iris_discs(obj, eye_world):
     for sign in (-1, 1):
         side = world[np.sign(world[:, 0]) == sign]
         front = side[:, 1].min()
-        center = Vector((sign*abs(eye_world.x), front - .0009, eye_world.z - .0012))
+        center = Vector((sign*abs(eye_world.x), front - .0009, eye_world.z - .0065))
         radii = [.0024, .0046, .0062]
         rings = []
         for r in radii:
@@ -147,8 +147,8 @@ def eye_actions(obj, eye_world, iris, sclera):
     local = coords(obj.data.vertices)
     world = transformed(local, obj.matrix_world)
     eyeside = np.sign(world[:, 0])
-    rho = np.sqrt((np.abs(world[:, 0]) - eye_world.x)**2 + (world[:, 2] - (eye_world.z - .0012))**2)
-    theta = np.arctan2(world[:, 2] - (eye_world.z - .0012), np.abs(world[:, 0]) - eye_world.x)
+    rho = np.sqrt((np.abs(world[:, 0]) - eye_world.x)**2 + (world[:, 2] - (eye_world.z - .0065))**2)
+    theta = np.arctan2(world[:, 2] - (eye_world.z - .0065), np.abs(world[:, 0]) - eye_world.x)
     bands = (.12*np.sin(theta*19 + rho*620) + .11*np.sin(theta*11 - rho*760)
              + .052*np.sin(theta*33 + rho*1100))
     pupil = smooth((.0025 - rho)/.0006)
