@@ -100,12 +100,55 @@ def skin_color(body, mat, settings, eye, lip, nose, mouth, creases):
     vertex_color(body, mat, np.clip(color, .012, 1))
 
 
+def add_iris_discs(obj, eye_world):
+    """Put an explicit domed iris on the front of each eyeball so the gaze can
+    never slide the iris behind a lid."""
+    import bmesh
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    world = transformed(coords(obj.data.vertices), obj.matrix_world)
+    inverse = obj.matrix_world.inverted()
+    old = len(obj.data.vertices)
+    faces = []
+    for sign in (-1, 1):
+        side = world[np.sign(world[:, 0]) == sign]
+        front = side[:, 1].min()
+        center = Vector((sign*abs(eye_world.x), front - .0007, eye_world.z + .0012))
+        radii = [.0022, .0042, .0056]
+        rings = []
+        for r in radii:
+            row = []
+            for k in range(20):
+                angle = math.tau*k/20
+                depth = (r/.0056)**2*.0016
+                point = center + Vector((r*math.cos(angle), depth, r*math.sin(angle)))
+                row.append(bm.verts.new(inverse @ point))
+            rings.append(row)
+        hub = bm.verts.new(inverse @ center)
+        for k in range(20):
+            nxt = (k + 1) % 20
+            faces.append(bm.faces.new((hub, rings[0][k], rings[0][nxt])))
+        for i in range(2):
+            for k in range(20):
+                nxt = (k + 1) % 20
+                faces.append(bm.faces.new((rings[i][k], rings[i + 1][k],
+                                           rings[i + 1][nxt], rings[i][nxt])))
+    for face in faces:
+        face.material_index = 1
+    bm.to_mesh(obj.data)
+    bm.free()
+    obj.data.update()
+    if obj.vertex_groups:
+        group = obj.vertex_groups[0]
+        group.add(list(range(old, len(obj.data.vertices))), 1.0, 'REPLACE')
+
+
 def eye_actions(obj, eye_world, iris, sclera):
     local = coords(obj.data.vertices)
     world = transformed(local, obj.matrix_world)
     eyeside = np.sign(world[:, 0])
-    rho = np.sqrt((np.abs(world[:, 0]) - (eye_world.x + .0025))**2 + (world[:, 2] - (eye_world.z + .0012))**2)
-    theta = np.arctan2(world[:, 2] - (eye_world.z + .0012), np.abs(world[:, 0]) - (eye_world.x + .0025))
+    rho = np.sqrt((np.abs(world[:, 0]) - eye_world.x)**2 + (world[:, 2] - (eye_world.z + .0012))**2)
+    theta = np.arctan2(world[:, 2] - (eye_world.z + .0012), np.abs(world[:, 0]) - eye_world.x)
     bands = (.12*np.sin(theta*19 + rho*620) + .11*np.sin(theta*11 - rho*760)
              + .052*np.sin(theta*33 + rho*1100))
     pupil = smooth((.0025 - rho)/.0006)
@@ -185,6 +228,7 @@ def build(settings):
     sclera.node_tree.nodes.get('Principled BSDF').inputs['Specular IOR Level'].default_value = .22
     eyes = bake_subset(bpy.data.objects['Professor_Eyes'], eyeball,
                        lambda face, base: face.material_index != 2, lambda _: False, [sclera, iris])
+    add_iris_discs(eyes, eye)
     eye_actions(eyes, eye, iris, sclera)
     teeth_mat = material('Teeth • warm ivory', [.62, .53, .40], .36)[0]
     tongue_mat = material('Tongue • muted rose', [.31, .075, .060], .5)[0]
