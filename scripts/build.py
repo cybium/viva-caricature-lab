@@ -26,7 +26,7 @@ def linear_srgb(hex_value):
     return np.where(rgb <= .04045, rgb/12.92, ((rgb+.055)/1.055)**2.4)
 
 
-def skin_color(body, mat, settings, eye, lip, nose, mouth):
+def skin_color(body, mat, settings, eye, lip, nose, mouth, creases):
     p = transformed(coords(body.data.vertices), body.matrix_world)
     base = linear_srgb(settings['skin_srgb'])
     color = np.tile(base, (len(p), 1))
@@ -65,6 +65,13 @@ def skin_color(body, mat, settings, eye, lip, nose, mouth):
                                 [sign*.047, lip.y + .024, lip.z - .035], [.005, .014, .005])
         color -= .012*marionette[:, None]
     color -= .014*field(p, [0, lip.y + .012, lip.z - .028], [.028, .016, .005])[:, None]
+    for level in creases:
+        arc = np.exp(-((z - level)/.0024)**2)*np.exp(-(x/.054)**4)
+        color -= .020*arc[:, None]
+    under = np.exp(-((z - (eye.z - .017))/.006)**2)*np.exp(-((mirror[:, 0] - eye.x)/.020)**4)
+    color -= .012*under[:, None]
+    eye_socket = np.exp(-((z - eye.z)/.016)**2)*np.exp(-((mirror[:, 0] - eye.x)/.024)**4)
+    color -= .012*eye_socket[:, None]
 
     # Vermilion, mouth line, nostrils and a soft corner shadow.
     lip_mask = np.exp(-((z - lip.z)/.0105)**2)*np.exp(-(x/.031)**4)
@@ -83,7 +90,7 @@ def skin_color(body, mat, settings, eye, lip, nose, mouth):
     vertex_color(body, mat, np.clip(color, .012, 1))
 
 
-def eye_actions(obj, eye_world, mat):
+def eye_actions(obj, eye_world, iris, sclera):
     local = coords(obj.data.vertices)
     world = transformed(local, obj.matrix_world)
     eyeside = np.sign(world[:, 0])
@@ -91,18 +98,18 @@ def eye_actions(obj, eye_world, mat):
     theta = np.arctan2(world[:, 2] - eye_world.z, np.abs(world[:, 0]) - eye_world.x)
     bands = (.12*np.sin(theta*19 + rho*620) + .11*np.sin(theta*11 - rho*760)
              + .052*np.sin(theta*33 + rho*1100))
-    pupil = smooth((.0021 - rho)/.0007)
-    iris = smooth((.0061 - rho)/.0006)
-    limbal = smooth((.0069 - rho)/.0007)
-    sclera = np.array([.78, .745, .700])
-    iris_colour = np.array([.085, .036, .014]) + bands[:, None]*[.090, .048, .022]
-    tone = sclera*(1 - iris[:, None]) + iris[:, None]*(iris_colour*(.55 + .45*limbal[:, None]))
-    tone = tone*(1 - .55*limbal[:, None]*(1 - iris[:, None])) - .45*pupil[:, None]
-    tone = np.where(pupil[:, None] > .5, np.array([.010, .007, .005]), tone)
-    # A warm shadow at the caruncle and under the upper lid.
-    edge = np.exp(-((rho - .0072)/.0016)**2)*(np.sin(theta) < 0)
-    tone -= .10*edge[:, None]
-    vertex_color(obj, mat, np.clip(tone, .004, .92))
+    pupil = smooth((.0019 - rho)/.0006)
+    iris_mask = smooth((.0052 - rho)/.0005)
+    limbal = smooth((.0060 - rho)/.0006)
+    sclera_colour = np.array([.82, .785, .735])
+    iris_colour = np.array([.070, .028, .011]) + bands[:, None]*[.085, .042, .020]
+    tone = sclera_colour*(1 - iris_mask[:, None]) + iris_mask[:, None]*(iris_colour*(.52 + .48*limbal[:, None]))
+    tone = tone*(1 - .42*limbal[:, None]*(1 - iris_mask[:, None]))
+    tone = np.where(pupil[:, None] > .5, np.array([.008, .006, .004]), tone)
+    edge = np.exp(-((rho - .0063)/.0014)**2)*(np.sin(theta) < 0)
+    tone -= .09*edge[:, None]
+    vertex_color(obj, iris, np.clip(tone, .004, .95))
+    vertex_color(obj, sclera, np.clip(tone, .004, .95))
     obj.shape_key_add(name='Basis', from_mix=False)
     for sign, side in ((1, 'Left'), (-1, 'Right')):
         pivot = np.array(eye_world)
@@ -152,21 +159,21 @@ def build(settings):
 
     skin, shader = material('Mehta • warm umber skin', linear_srgb(settings['skin_srgb']), 0.60)
     shader.inputs['Specular IOR Level'].default_value = .24
-    shader.inputs['Subsurface Weight'].default_value = .035
+    shader.inputs['Subsurface Weight'].default_value = .045
     shader.inputs['Subsurface Scale'].default_value = 0.006
     original = bpy.data.objects['Professor_Body']
     body_cut = (original.matrix_world.inverted() @ Vector((0, 0, .943))).z
     body = bake_subset(original, warp, lambda face, base: min(base[i, 2] for i in face.vertices) > body_cut,
                        keep, [skin], correct_delta=protect_glabella)
-    skin_color(body, skin, settings, eye, lip, nose, mouth)
     creases = [xyz([0, .765, h]).z for h in (1.221, 1.232, 1.243)]
+    skin_color(body, skin, settings, eye, lip, nose, mouth, creases)
     surface_detail(body, skin, creases)
 
     sclera = material('Eyes • warm ivory sclera', [.70, .665, .615], .22)[0]
     iris = material('Eyes • deep brown iris and black pupil', [.085, .036, .014], .20)[0]
     eyes = bake_subset(bpy.data.objects['Professor_Eyes'], eyeball,
                        lambda face, base: face.material_index != 2, lambda _: False, [sclera, iris])
-    eye_actions(eyes, eye, iris)
+    eye_actions(eyes, eye, iris, sclera)
     teeth_mat = material('Teeth • warm ivory', [.62, .53, .40], .36)[0]
     tongue_mat = material('Tongue • muted rose', [.31, .075, .060], .5)[0]
     tooth_driver = bake_subset(bpy.data.objects['Professor_Teeth'], oral, all_faces, keep, [teeth_mat])

@@ -2,29 +2,29 @@
   "name": "V4 clay hybrid",
   "sculpt": {
     "head_scale": [
-      1.3,
+      1.26,
       1.16,
       1.28
     ],
-    "skull_widen": 0.09,
+    "skull_widen": 0.05,
     "eye_socket_depth": 0.0026,
     "eye_opening": 0.008,
-    "brow_ridge": 0.01,
+    "brow_ridge": 0.0115,
     "ear_scale": [
       0.5,
       0.32,
       0.48
     ],
-    "ear_flare": 0.016,
-    "cheek_volume": 0.017,
-    "jowl_volume": 0.017,
+    "ear_flare": 0.02,
+    "cheek_volume": 0.011,
+    "jowl_volume": 0.014,
     "jaw_width": 0.17,
     "neck_lift": 0.028,
-    "forehead_lines": 0.0024,
-    "nose_tip": 0.0052,
-    "ala_width": 0.0065,
-    "lip_fullness": 0.0032,
-    "nasolabial": 0.0045,
+    "forehead_lines": 0.0036,
+    "nose_tip": 0.0062,
+    "ala_width": 0.0068,
+    "lip_fullness": 0.004,
+    "nasolabial": 0.0055,
     "chin_drop": 0.004,
     "mouth_drop": 0.007
   },
@@ -41,8 +41,8 @@
     "face_jaw_width_decr": 0.0,
     "weight_min": 0.0
   },
-  "skin_srgb": "AE6A45",
-  "lip_srgb": "A05F4C",
+  "skin_srgb": "B06A3E",
+  "lip_srgb": "A75B46",
   "features": {
     "moustache_span": 0.04,
     "moustache_center": 0.0125,

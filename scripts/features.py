@@ -87,7 +87,7 @@ def hair_mass(shell, anchors, pigments, sampler, sections, sides, palette, seed=
             dy = -depth*(.5 + .5*math.cos(theta)) + .0014
             shell.verts.append(location + Vector((0, dy, dz)))
             anchors.append((ids, fractions))
-            grain = .5 + .5*math.sin(37*t + 7.6*math.sin(3.1*t) + 2.8*math.sin(math.tau*k/sides + .9))
+            grain = .5 + .5*math.sin(6.2*t + 2.4*math.sin(2.7*t) + 1.8*math.sin(math.tau*k/sides + .9))
             silver = palette['base'] + palette['silver']*grain*(.30 + .70*abs(2*t - 1))
             pigments.append(silver)
     for i in range(len(sections) - 1):
@@ -157,9 +157,9 @@ def face_hair(surface, brow_proxy, rig, eye, lip, nose, mouth, settings):
             x = side*(.0115 + t*.0625)
             arch = math.sin(math.pi*min(1, t*1.03))**0.62
             tail = float(smooth((t - .72)/.28))
-            center = eye.z + .0120 + .0085*arch - .0032*tail + .0004*math.sin(43*t)
-            height = .0086*(.62 + .38*math.sin(math.pi*t)**.45)*(1 - .30*tail) + .0004
-            depth = .0074*(.72 + .28*math.sin(math.pi*t)**.4)
+            center = eye.z + .0095 + .0100*arch - .0045*tail + .0004*math.sin(43*t)
+            height = .0093*(.60 + .40*math.sin(math.pi*t)**.45)*(1 - .32*tail) + .0004
+            depth = .0080*(.70 + .30*math.sin(math.pi*t)**.4)
             sections.append((x, center, height, depth, t))
 
         def brow_sampler(x, z, target=brow_proxy):

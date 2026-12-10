@@ -19,7 +19,9 @@ def set_coords(data, points):
 
 
 def vertex_color(obj, mat, colors):
-    layer = obj.data.color_attributes.new(name='Tint', type='FLOAT_COLOR', domain='POINT')
+    layer = obj.data.color_attributes.get('Tint')
+    if layer is None:
+        layer = obj.data.color_attributes.new(name='Tint', type='FLOAT_COLOR', domain='POINT')
     alpha = np.ones((len(colors), 1))
     layer.data.foreach_set('color', np.ascontiguousarray(np.hstack((colors, alpha)), dtype=np.float32).ravel())
     tree = mat.node_tree

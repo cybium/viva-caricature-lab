@@ -14,7 +14,7 @@ from sculpt import smooth
 # The centre dips into a soft widow's peak, the temples recede, the sides stay
 # above the ears and the nape reaches the collar.
 HAIRLINE = (
-    (0.00, 46.5), (0.35, 45.0), (0.65, 43.0), (0.90, 44.0), (1.15, 47.0),
+    (0.00, 49.0), (0.35, 47.0), (0.65, 42.5), (0.90, 43.5), (1.15, 46.5),
     (1.35, 51.0), (1.50, 52.0), (1.62, 50.0), (1.78, 55.0), (2.05, 68.0),
     (2.35, 88.0), (2.65, 101.0), (2.90, 110.0), (3.1416, 114.0),
 )
@@ -42,13 +42,14 @@ def thickness(az, polar, limit, settings):
     crown = 1 - smooth((t - .20)/.80)
     sides = np.exp(-((np.abs(az) - 1.56)/.50)**2)*np.sin(polar)**2
     back = np.exp(-((np.abs(az) - 2.80)/.52)**2)*np.sin(polar)**2
-    base = .0040 + .0125*crown + .0045*sides + .0022*back
+    base = .0040 + .0145*crown + .0045*sides + .0022*back
     phase = wave_phase(az, polar)
     crest = (.5 + .5*np.cos(2*np.pi*phase))
-    relief = .0080*settings['lift']*crest**1.45
-    part = .0048*np.exp(-((az + .63)/.095)**2)*np.exp(-((polar - .42*limit)/.55)**2)
-    lobes = .0058*np.exp(-((polar - .34*limit)/.50)**2)*np.exp(-((az + .35)/.62)**2)
-    lobes += .0040*np.exp(-((polar - .58*limit)/.55)**2)*np.exp(-((az - 1.05)/.60)**2)
+    relief = .0135*settings['lift']*crest**1.35
+    part = .0055*np.exp(-((az + .63)/.095)**2)*np.exp(-((polar - .42*limit)/.55)**2)
+    lobes = .0105*np.exp(-((polar - .30*limit)/.44)**2)*np.exp(-((az + .30)/.52)**2)
+    lobes += .0060*np.exp(-((polar - .55*limit)/.52)**2)*np.exp(-((az - 1.10)/.55)**2)
+    lobes += .0045*np.exp(-((polar - .60*limit)/.50)**2)*np.exp(-((az - 2.55)/.55)**2)
     rim = smooth((limit - polar)/.18 + .20)
     return np.maximum(base + (relief - part + lobes)*rim - .0008, .0016)
 
@@ -116,9 +117,9 @@ def sculpted_hair(surface, rig, center, settings):
     blotch = (.5 + .5*np.sin(2.2*az_v + 1.7*polar_v + 1.1))*(.5 + .5*np.sin(3.1*az_v - 2.3*polar_v + .3))
     temples = np.exp(-((np.abs(az_v) - 1.38)/.44)**2)*np.sin(polar_v)**1.4
     streak = .5 + .5*np.sin(2*np.pi*phase*2.6 + 1.3*np.sin(2.7*az_v + .5) + 1.7*polar_v)
-    silver = settings['silver']*(.42*blotch**1.25 + .52*temples + .30*streak*(.35 + .65*blotch))
-    silver = np.clip(silver, 0, 1.0)
-    pigments = np.array([.0145, .0118, .0098]) + silver[:, None]*np.array([.150, .152, .158])
+    silver = settings['silver']*(.50*blotch**1.15 + .58*temples + .38*streak*(.40 + .60*blotch))
+    silver = np.clip(silver, 0, 1.05)
+    pigments = np.array([.0175, .0140, .0115]) + silver[:, None]*np.array([.200, .202, .208])
     vertex_color(obj, mat, pigments)
     weight(obj, rig, 'head')
     obj['sculpted_surface'] = 'One solid scalp cap with swept carved waves'

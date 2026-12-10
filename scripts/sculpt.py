@@ -75,8 +75,8 @@ def face_warp(p, settings, eyes=False, oral=False):
             q[:, 1] -= .0016*np.exp(-((crease + .0038)/.0030)**2)*lid_fade
             # Soft under-eye bag and its lower groove.
             bag = z - (EYE[2] - .0095 - .0012*(1 - np.clip(lid_x**2, 0, 1)))
-            q[:, 1] -= .0028*np.exp(-(bag/.0042)**2)*lid_fade
-            q[:, 1] += .0015*np.exp(-((bag + .0062)/.0028)**2)*lid_fade
+            q[:, 1] -= .0032*np.exp(-(bag/.0042)**2)*lid_fade
+            q[:, 1] += .0020*np.exp(-((bag + .0060)/.0026)**2)*lid_fade
             q[:, 2] += .0012*np.exp(-((mirror[:, 0] - EYE[0])/.013)**2 - ((z - EYE[2] + .016)/.010)**2)
             # Crow's feet, three grooves fanning from the outer corner.
             for angle, length in ((.10, .010), (.38, .009), (.66, .007)):
@@ -102,25 +102,25 @@ def face_warp(p, settings, eyes=False, oral=False):
         q[:, 0] -= side*.0035*temple
 
         # ---- nose: wider alar base, rounded ball tip, normal projection ----
-        bridge, _ = segment(p, [0, .759, 1.199], [0, .752, 1.150], [.013, .018, .002])
-        q[:, 1] -= .0035*bridge
+        bridge, _ = segment(p, [0, .759, 1.199], [0, .752, 1.150], [.012, .016, .002])
+        q[:, 1] -= .0044*bridge
         nasion = field(p, [0, .757, 1.198], [.011, .016, .014])
-        q[:, 1] += .0024*nasion
-        q[:, 0] += side*.0010*bridge*smooth((1.198 - z)/.050)
-        tip = field(p, [0, .7455, 1.140], [.0165, .021, .0135])
+        q[:, 1] += .0028*nasion
+        q[:, 0] += side*.0012*bridge*smooth((1.198 - z)/.050)
+        tip = field(p, [0, .7455, 1.139], [.0170, .0215, .0140])
         q[:, 1] -= settings['nose_tip']*tip
-        q[:, 2] += .16*(z - 1.140)*tip
-        ball = field(p, [0, .749, 1.144], [.0125, .016, .009])
-        q[:, 1] -= .0022*ball
-        q[:, 2] -= .0010*ball
+        q[:, 2] += .16*(z - 1.139)*tip
+        ball = field(p, [0, .7485, 1.1435], [.0130, .0165, .0095])
+        q[:, 1] -= .0028*ball
+        q[:, 2] -= .0014*ball
         for sign in (-1, 1):
-            ala = field(mirror, [.0185, .752, 1.133], [.0105, .017, .010])
+            ala = field(mirror, [.0185, .751, 1.132], [.0115, .018, .011])
             q[:, 0] += sign*settings['ala_width']*ala*smooth(mirror[:, 0]/.010)
-            q[:, 1] -= .0014*ala
-            q[:, 2] -= .0010*ala
-            sulcus = field(mirror, [.025, .754, 1.131], [.008, .012, .008])
-            q[:, 1] += .0022*sulcus
-            nostril = field(mirror, [.0115, .7555, 1.1285], [.0055, .010, .0055])
+            q[:, 1] -= .0022*ala
+            q[:, 2] -= .0014*ala
+            sulcus = field(mirror, [.026, .754, 1.130], [.008, .012, .008])
+            q[:, 1] += .0026*sulcus
+            nostril = field(mirror, [.0118, .7555, 1.1280], [.0058, .010, .0058])
             q[:, 1] += .0018*nostril
             q[:, 2] -= .0006*nostril
         columella = field(p, [0, .754, 1.127], [.005, .012, .006])
@@ -178,6 +178,10 @@ def face_warp(p, settings, eyes=False, oral=False):
         q[:, 1] -= .0012*submental
         roll, _ = segment(p, [-.035, .775, 1.064], [.035, .775, 1.064], [.006, .020, .0035])
         q[:, 1] += .0028*roll
+        for sign in (-1, 1):
+            jowl_line, _ = segment(p, [sign*.036, .783, 1.038], [sign*.048, .794, 1.078],
+                                   [.0030, .014, .0030])
+            q[:, 1] += .0022*jowl_line
 
         # ---- jaw, ears ----
         q[:, 0] += x*settings['jaw_width']*field(p, [0, .804, 1.105], [.085, .064, .038])*spread
