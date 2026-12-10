@@ -30,7 +30,7 @@ def tool_noise(u, v, cells, seed):
     )
 
 
-def surface_detail(body, material):
+def surface_detail(body, material, creases):
     xyz = transformed(coords(body.data.vertices), body.matrix_world)
     uv_layer = body.data.uv_layers.new(name='Rest-sculpt clay marks')
     u = .5 + np.arctan2(xyz[:, 0], .844-xyz[:, 1])/(2*np.pi)
@@ -47,10 +47,10 @@ def surface_detail(body, material):
     fine = tool_noise(u + .007*broad, v, 178, 144)
     height = .000085*broad + .000048*fine
     z = 1.00 + v*.365
-    for level, width, depth in ((1.231, .115, .0015), (1.242, .099, .00127), (1.252, .081, .0010)):
+    for level, width, depth in zip(creases, (.120, .103, .083), (.0016, .00135, .00105)):
         ux = (u-.5)/width
-        arc = z - level - .008*ux**2 + .003*ux
-        height -= depth*np.exp(-(arc/.0020)**2 - ux**6)
+        arc = z - level - .009*ux**2 + .003*ux
+        height -= depth*np.exp(-(arc/.0022)**2 - ux**6)
     slope_x = (np.roll(height, -1, axis=1) - np.roll(height, 1, axis=1))/(1.18/size)
     slope_y = (np.roll(height, -1, axis=0) - np.roll(height, 1, axis=0))/(.73/size)
     normal = np.stack((-slope_x, -slope_y, np.ones_like(height)), axis=-1)

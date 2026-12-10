@@ -18,17 +18,20 @@ def portrait_scene():
     scene.render.image_settings.color_mode = 'RGB'
     scene.render.film_transparent = False
     scene.view_settings.view_transform = 'AgX'
-    scene.view_settings.look = 'None'
-    scene.view_settings.exposure = -.42
+    try:
+        scene.view_settings.look = 'AgX - Punchy'
+    except TypeError:
+        scene.view_settings.look = 'None'
+    scene.view_settings.exposure = -.46
     scene.use_nodes = False
     world = bpy.data.worlds.new('Neutral grey • studio')
     world.use_nodes = True
     nodes = world.node_tree.nodes
     ambient = nodes.get('Background')
-    ambient.inputs['Color'].default_value = (0.42, 0.41, 0.40, 1)
-    ambient.inputs['Strength'].default_value = 0.25
+    ambient.inputs['Color'].default_value = (0.43, 0.42, 0.40, 1)
+    ambient.inputs['Strength'].default_value = 0.22
     background = nodes.new('ShaderNodeBackground')
-    background.inputs['Color'].default_value = (0.26, 0.25, 0.235, 1)
+    background.inputs['Color'].default_value = (0.20, 0.20, 0.195, 1)
     ray = nodes.new('ShaderNodeLightPath')
     mix = nodes.new('ShaderNodeMixShader')
     links = world.node_tree.links
@@ -42,9 +45,9 @@ def portrait_scene():
 
 def lighting(scene, target, scale):
     for name, offset, power, size, color in (
-        ('Warm softbox', (-2.1, -3.7, 2.9), 840, 2.7, (1.0, 0.84, 0.66)),
-        ('Soft fill', (3.2, -2.2, 0.9), 335, 3.4, (0.90, 0.91, 1.0)),
-        ('Hair edge', (1.1, 2.5, 2.7), 660, 2.7, (1.0, 0.88, 0.75)),
+        ('Warm key', (-2.2, -3.3, 2.9), 1650, 2.1, (1.0, 0.80, 0.57)),
+        ('Cool fill', (3.3, -2.4, 0.7), 310, 3.3, (0.82, 0.87, 1.0)),
+        ('Hair edge', (1.2, 2.6, 2.7), 820, 2.5, (1.0, 0.85, 0.68)),
     ):
         data = bpy.data.lights.new(name, 'AREA')
         data.energy = power * scale ** 2

@@ -57,6 +57,17 @@ def mesh_object(name, verts, faces, materials, indices=None):
     return obj
 
 
+def recalculate(obj):
+    bpy.ops.object.select_all(action='DESELECT')
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(True)
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.mesh.normals_make_consistent(inside=False)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    obj.select_set(False)
+
+
 def weight(obj, rig, bone):
     group = obj.vertex_groups.new(name=bone)
     group.add(range(len(obj.data.vertices)), 1.0, 'REPLACE')
