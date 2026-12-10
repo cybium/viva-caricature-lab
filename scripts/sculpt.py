@@ -124,7 +124,7 @@ def face_warp(p, settings, eyes=False, oral=False):
         q[:, 2] += .0008*tip_ball
         q[:, 2] -= .0014*ball
         for sign in (-1, 1):
-            ala = field(mirror, [.0185, .751, 1.132], [.0115, .018, .011])
+            ala = field(mirror, [.0190, .751, 1.131], [.0160, .020, .012])
             q[:, 0] += sign*settings['ala_width']*ala*smooth(mirror[:, 0]/.010)
             q[:, 1] -= .0022*ala
             q[:, 2] -= .0014*ala
